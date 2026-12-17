@@ -2,9 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <!-- Mobile-first viewport with notch/safe-area support -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <!-- iOS Home Screen Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Yashvi Catalog" />
@@ -68,39 +66,35 @@
     }
 
     .app-main {
-      padding-bottom: calc(var(--safe-bottom) + 28px);
+      padding-bottom: calc(var(--safe-bottom) + 32px);
     }
 
-    .sheet-backdrop {
-      transition: opacity 0.22s ease;
-    }
     .sheet-panel {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       padding-bottom: calc(var(--safe-bottom) + 18px);
     }
   </style>
 </head>
 
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Hidden inputs used only when Seller Mode is unlocked -->
+  <!-- Hidden file inputs for Seller Mode -->
   <input type="file" id="seller-photo-input" accept="image/*" class="hidden" />
   <input type="file" id="seller-json-input" accept=".json,application/json" class="hidden" />
 
   <!-- =========================================================
-       1. BUYER TOP BAR (Clean, Buyer-Only Controls)
+       1. COMPACT SINGLE-ROW MOBILE HEADER
   ========================================================== -->
   <header class="app-header sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 px-3.5">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <!-- Left: Tap "YS" 5 times for discreet Seller Mode unlock -->
+      <!-- Left: Tap "YS" 5 times to open Seller Login -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="btn-ys-secret-badge" type="button" aria-label="Yashvi Sports Badge"
+        <button id="btn-ys-logo" type="button" onclick="window.YashviApp && window.YashviApp.onLogoTap()" aria-label="Yashvi Sports Logo"
           class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 active:scale-95 transition">
           YS
         </button>
         <div class="min-w-0">
           <h1 class="text-[16px] font-bold leading-tight tracking-tight truncate">Yashvi Sports Catalog</h1>
-          <p id="seller-mode-pill" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">Available Styles &amp; Sizes</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">Available Styles &amp; Sizes</p>
         </div>
       </div>
 
@@ -124,37 +118,41 @@
   </header>
 
   <!-- =========================================================
-       2. MAIN BUYER CATALOG VIEW
+       2. MAIN CONTENT
   ========================================================== -->
   <main class="app-main max-w-5xl mx-auto px-3.5 pt-3 space-y-3">
-    <!-- Seller Toolbar (Strictly hidden unless PIN-unlocked Seller Mode is active) -->
-    <div id="seller-toolbar" class="hidden bg-indigo-950 text-indigo-100 rounded-2xl p-3 border border-indigo-700/70 shadow-md space-y-2.5">
+
+    <!-- Seller Mode Banner (Hidden by default, shown only after unlocking) -->
+    <div id="seller-banner" class="hidden bg-indigo-950 text-indigo-100 rounded-2xl p-3 border border-indigo-700/70 shadow-md space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Seller Mode Active</span>
-        <button id="btn-lock-seller" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">
-          Lock Seller Mode
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Seller Mode Unlocked</span>
+        </div>
+        <button id="btn-seller-lock" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">
+          Lock &amp; Exit
         </button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button id="btn-seller-add-product" type="button" class="h-9 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+        <button id="btn-seller-add" type="button" class="h-9 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
           + Add Product
         </button>
-        <button id="btn-seller-export-json" type="button" class="h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-          Save Catalog JSON
+        <button id="btn-seller-export" type="button" class="h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+          Export JSON
         </button>
-        <button id="btn-seller-import-json" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600">
-          Load Catalog JSON
+        <button id="btn-seller-import" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600">
+          Import JSON
         </button>
-        <button id="btn-seller-change-pin" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
-          Change PIN
+        <button id="btn-seller-change-pw" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
+          Change Password
         </button>
       </div>
     </div>
 
-    <!-- Brand Pills Row -->
+    <!-- Horizontal Brand Filter Pills -->
     <div id="brand-pills-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-    <!-- Search, Product Filter & In-Stock Toggle Card -->
+    <!-- Search, In Stock Only Toggle, Product Type & Reset -->
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-2.5 shadow-sm space-y-2.5">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
@@ -167,19 +165,18 @@
 
         <button id="btn-toggle-instock" type="button" aria-pressed="true"
           class="h-10 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition">
-          <span id="instock-dot" class="w-2 h-2 rounded-full bg-white"></span>
+          <span class="w-2 h-2 rounded-full bg-white"></span>
           <span>In Stock Only</span>
         </button>
       </div>
 
-      <!-- Product Filter Row -->
       <div class="grid grid-cols-2 gap-2 pt-0.5">
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Type</label>
-          <select id="cat-product-select" class="w-full h-9 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none border border-slate-200 dark:border-slate-700"></select>
+          <label for="cat-type-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Type</label>
+          <select id="cat-type-select" class="w-full h-9 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none border border-slate-200 dark:border-slate-700"></select>
         </div>
         <div class="flex items-end">
-          <button id="btn-clear-filters" type="button"
+          <button id="btn-reset-filters" type="button"
             class="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition">
             Reset Filters
           </button>
@@ -187,30 +184,30 @@
       </div>
     </div>
 
-    <!-- Results Count Strip -->
+    <!-- Count & Filter Summary -->
     <div class="flex items-center justify-between px-1">
       <span id="cat-count-label" class="text-xs font-bold text-slate-600 dark:text-slate-300">Showing 0 items</span>
       <span id="cat-filter-summary" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">All Brands</span>
     </div>
 
-    <!-- Buyer Catalog Grid -->
+    <!-- Responsive Product Catalog Grid -->
     <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
-    <!-- Discreet Bottom Footer with Seller Login Trigger -->
-    <footer class="pt-6 pb-2 text-center space-y-1.5">
+    <!-- Footer with Reliable Seller Login Trigger -->
+    <footer class="pt-6 pb-2 text-center space-y-2">
       <p class="text-[11px] text-slate-400 dark:text-slate-500">Yashvi Sports Catalog • Buyer View</p>
-      <button id="btn-footer-seller-login" type="button"
-        class="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:text-slate-600 dark:hover:text-slate-400 underline underline-offset-2">
+      <button id="btn-footer-seller-login" type="button" onclick="window.YashviApp && window.YashviApp.openSellerLogin()"
+        class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 underline underline-offset-2 active:scale-95 transition">
         Seller Login
       </button>
     </footer>
   </main>
 
   <!-- =========================================================
-       3. BOTTOM SHEET: BUYER INQUIRY BAG & WHATSAPP ORDER
+       3. INQUIRY BAG BOTTOM-SHEET MODAL
   ========================================================== -->
   <div id="bag-modal" class="fixed inset-0 z-50 hidden">
-    <div id="bag-backdrop" class="sheet-backdrop absolute inset-0 bg-slate-950/60"></div>
+    <div id="bag-backdrop" class="absolute inset-0 bg-slate-950/60"></div>
     <div class="sheet-panel absolute bottom-0 inset-x-0 max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col">
       <div class="pt-2.5 pb-1 flex justify-center">
         <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
@@ -219,7 +216,7 @@
       <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold">Inquiry Bag</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Select quantity and send your inquiry on WhatsApp</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Review items and send your order inquiry on WhatsApp</p>
         </div>
         <button id="btn-close-bag" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
       </div>
@@ -230,18 +227,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="buyer-name" type="text" placeholder="Your Name"
             class="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
-          <input id="buyer-note" type="text" placeholder="City / Delivery Note (Optional)"
+          <input id="buyer-phone" type="tel" placeholder="Your Phone / WhatsApp"
             class="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
         </div>
 
         <div class="flex items-center justify-between pt-1">
           <div>
-            <p class="text-[11px] text-slate-500">Total Amount</p>
+            <p class="text-[11px] text-slate-500">Estimated Total</p>
             <p id="bag-total-amount" class="text-lg font-extrabold text-slate-900 dark:text-white">₹0</p>
           </div>
           <button id="btn-send-whatsapp" type="button"
             class="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-md active:scale-95 transition">
-            <span>Send on WhatsApp</span>
+            <span>Send Order on WhatsApp</span>
           </button>
         </div>
       </div>
@@ -249,226 +246,319 @@
   </div>
 
   <!-- =========================================================
-       4. BOTTOM SHEET: SELLER PIN & SELLER EDITOR MODAL
+       4. SELLER LOGIN & EDITOR BOTTOM-SHEET MODAL
   ========================================================== -->
   <div id="seller-modal" class="fixed inset-0 z-50 hidden">
-    <div id="seller-backdrop" class="sheet-backdrop absolute inset-0 bg-slate-950/60"></div>
+    <div id="seller-backdrop" class="absolute inset-0 bg-slate-950/60"></div>
     <div class="sheet-panel absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-center">
         <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
       </div>
       <div class="flex items-center justify-between">
-        <h3 id="seller-modal-title" class="text-base font-extrabold">Seller Access</h3>
+        <h3 id="seller-modal-title" class="text-base font-extrabold">Seller Login</h3>
         <button id="btn-close-seller-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
       </div>
       <div id="seller-modal-body" class="space-y-3"></div>
     </div>
   </div>
 
-  <!-- Toast Container -->
+  <!-- Floating Toast Notifications -->
   <div id="toast-container" class="fixed top-16 inset-x-3 z-50 flex flex-col items-center pointer-events-none space-y-2"></div>
 
   <!-- =========================================================
-       5. JAVASCRIPT APPLICATION LOGIC
+       5. BUG-FREE APPLICATION JAVASCRIPT
   ========================================================== -->
   <script>
     (function () {
       'use strict';
 
-      // Storage keys (buyer-only catalog + configurable seller password)
-      const CATALOG_STORAGE_KEY = 'yashvi_buyer_only_catalog_v1';
-      const PASSWORD_STORAGE_KEY = 'yashvi_buyer_seller_password_v1';
-      const THEME_KEY = 'yashvi_buyer_theme_v1';
-      const DEFAULT_SELLER_PASSWORD = 'Yashvisports@2026';
+      var CATALOG_KEY = 'yashvi_buyer_catalog_v2';
+      var PASSWORD_KEY = 'yashvi_buyer_seller_pw_v2';
+      var THEME_KEY = 'yashvi_buyer_theme_v2';
+      var DEFAULT_PASSWORD = 'Yashvisports@2026';
+      var SIZE_ORDER = ['S', 'M', 'L', 'XL', 'XXL', 'FREE'];
 
-      const ALL_KNOWN_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'FREE'];
-
-      // Sample buyer-only products (only price, photo, available colours & available sizes)
-      function buildSampleCatalog() {
+      // 12 Rich Built-in Seed Products (Buyer-safe: NO costs, profits, or sales)
+      function buildSeedCatalog() {
         return [
           {
-            id: 'prod-adidas-upper',
+            id: 'ys-adidas-upper',
             brand: 'Adidas',
-            product: 'Sports Upper',
+            type: 'Upper',
+            title: 'Adidas Performance Upper',
             price: 999,
             photo: '',
-            // Only sizes with stock > 0 are listed as available per colour
-            available: {
-              Black: ['M', 'L', 'XL', 'XXL'],
-              Navy: ['L', 'XXL'],
-              Yellow: ['L', 'XL']
+            variants: {
+              Black: { M: 4, L: 6, XL: 3, XXL: 2 },
+              Navy: { M: 2, L: 5, XL: 4, XXL: 0 },
+              Yellow: { M: 0, L: 3, XL: 2, XXL: 1 }
             }
           },
           {
-            id: 'prod-adidas-trackpant',
+            id: 'ys-adidas-trackpant',
             brand: 'Adidas',
-            product: 'Track Pant',
+            type: 'Trackpant',
+            title: 'Adidas Tapered Trackpant',
             price: 699,
             photo: '',
-            available: {
-              Black: ['M', 'L', 'XL', 'XXL'],
-              Charcoal: ['M', 'XL', 'XXL']
+            variants: {
+              Black: { M: 5, L: 8, XL: 6, XXL: 3 },
+              Charcoal: { M: 3, L: 4, XL: 2, XXL: 0 }
             }
           },
           {
-            id: 'prod-nike-upper',
+            id: 'ys-nike-upper',
             brand: 'Nike',
-            product: 'Training Upper',
+            type: 'Upper',
+            title: 'Nike Training Zipper Upper',
             price: 1099,
             photo: '',
-            available: {
-              Black: ['M', 'L', 'XL'],
-              Grey: ['M', 'L', 'XL', 'XXL']
+            variants: {
+              Black: { M: 3, L: 5, XL: 4, XXL: 2 },
+              Grey: { M: 4, L: 4, XL: 0, XXL: 2 }
             }
           },
           {
-            id: 'prod-nike-tshirt',
+            id: 'ys-nike-tee',
             brand: 'Nike',
-            product: 'Dri-FIT T-Shirt',
+            type: 'T-Shirt',
+            title: 'Nike Dri-FIT Crew Tee',
             price: 549,
             photo: '',
-            available: {
-              Black: ['S', 'M', 'L', 'XL', 'XXL'],
-              White: ['M', 'L', 'XL']
+            variants: {
+              Black: { M: 7, L: 9, XL: 6, XXL: 4 },
+              White: { M: 4, L: 5, XL: 3, XXL: 0 },
+              Volt: { M: 2, L: 2, XL: 1, XXL: 0 }
             }
           },
           {
-            id: 'prod-bmw-polo',
+            id: 'ys-bmw-polo',
             brand: 'BMW',
-            product: 'Motorsport Polo',
+            type: 'Polo',
+            title: 'BMW Motorsport Polo',
             price: 649,
             photo: '',
-            available: {
-              White: ['M', 'L', 'XL', 'XXL'],
-              Black: ['M', 'L', 'XXL']
+            variants: {
+              White: { M: 4, L: 6, XL: 5, XXL: 2 },
+              Black: { M: 3, L: 5, XL: 3, XXL: 1 },
+              Navy: { M: 0, L: 4, XL: 2, XXL: 2 }
             }
           },
           {
-            id: 'prod-ethan-shorts',
+            id: 'ys-bmw-tracksuit',
+            brand: 'BMW',
+            type: 'Tracksuit',
+            title: 'BMW M-Series Tracksuit Set',
+            price: 1499,
+            photo: '',
+            variants: {
+              Black: { M: 2, L: 3, XL: 3, XXL: 1 },
+              Navy: { M: 1, L: 2, XL: 2, XXL: 0 }
+            }
+          },
+          {
+            id: 'ys-ethan-upper',
             brand: 'Ethan',
-            product: 'Lycra Shorts',
+            type: 'Upper',
+            title: 'Ethan Fleece Sports Upper',
+            price: 899,
+            photo: '',
+            variants: {
+              Red: { M: 2, L: 3, XL: 2, XXL: 2 },
+              Black: { M: 5, L: 6, XL: 4, XXL: 2 }
+            }
+          },
+          {
+            id: 'ys-ethan-shorts',
+            brand: 'Ethan',
+            type: 'Shorts',
+            title: 'Ethan 4-Way Lycra Shorts',
             price: 399,
             photo: '',
-            available: {
-              Black: ['M', 'L', 'XL', 'XXL'],
-              Olive: ['M', 'L', 'XL']
+            variants: {
+              Black: { M: 8, L: 10, XL: 6, XXL: 4 },
+              Olive: { M: 3, L: 4, XL: 3, XXL: 1 },
+              Grey: { M: 2, L: 3, XL: 0, XXL: 2 }
             }
           },
           {
-            id: 'prod-puma-tee',
+            id: 'ys-puma-tee',
             brand: 'Puma',
-            product: 'Oversized Tee',
+            type: 'T-Shirt',
+            title: 'Puma Oversized Cotton Tee',
             price: 579,
             photo: '',
-            available: {
-              Beige: ['M', 'L', 'XL', 'XXL'],
-              Black: ['L', 'XL', 'XXL']
+            variants: {
+              Beige: { M: 4, L: 6, XL: 5, XXL: 2 },
+              Black: { M: 5, L: 7, XL: 4, XXL: 3 },
+              Lavender: { M: 2, L: 2, XL: 0, XXL: 1 }
             }
           },
           {
-            id: 'prod-yonex-jersey',
-            brand: 'Yonex',
-            product: 'Badminton Jersey',
-            price: 499,
+            id: 'ys-puma-shorts',
+            brand: 'Puma',
+            type: 'Shorts',
+            title: 'Puma DryCell Training Shorts',
+            price: 449,
             photo: '',
-            available: {
-              Blue: ['M', 'L', 'XL'],
-              Red: ['M', 'L', 'XXL']
+            variants: {
+              Black: { M: 6, L: 6, XL: 5, XXL: 2 },
+              Teal: { M: 2, L: 3, XL: 2, XXL: 0 }
+            }
+          },
+          {
+            id: 'ys-jordan-hoodie',
+            brand: 'Jordan',
+            type: 'Hoodie',
+            title: 'Jordan Jumpman Pullover Hoodie',
+            price: 1299,
+            photo: '',
+            variants: {
+              Black: { M: 3, L: 4, XL: 3, XXL: 2 },
+              Maroon: { M: 2, L: 2, XL: 1, XXL: 0 }
+            }
+          },
+          {
+            id: 'ys-jordan-jogger',
+            brand: 'Jordan',
+            type: 'Trackpant',
+            title: 'Jordan Essentials Fleece Jogger',
+            price: 899,
+            photo: '',
+            variants: {
+              Charcoal: { M: 4, L: 5, XL: 4, XXL: 2 },
+              Black: { M: 3, L: 6, XL: 2, XXL: 1 }
             }
           }
         ];
       }
 
-      let state = {
+      var state = {
         products: [],
         bag: [],
         brandFilter: 'ALL',
-        productFilter: 'ALL',
+        typeFilter: 'ALL',
+        search: '',
+        inStockOnly: true,
+        selectedColour: {},
+        selectedSize: {},
+        sellerUnlocked: false,
+        editingPhotoProductId: null,
+        logoTapCount: 0,
+        logoTapTimer: null
+      };
+
+      // Safe localStorage helpers
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
       function getSellerPassword() {
-        try {
-          const saved = localStorage.getItem(PASSWORD_STORAGE_KEY);
-          if (saved && saved.length > 0) return saved;
-        } catch (err) {
-          console.warn('Could not read saved seller password:', err);
-        }
-        return DEFAULT_SELLER_PASSWORD;
+        var saved = safeGetStorage(PASSWORD_KEY);
+        return (saved && saved.length > 0) ? saved : DEFAULT_PASSWORD;
       }
 
-      function setSellerPassword(newPassword) {
-        try {
-          localStorage.setItem(PASSWORD_STORAGE_KEY, String(newPassword));
-        } catch (err) {
-          console.warn('Could not persist seller password:', err);
-        }
-      }
-
-      function loadCatalog() {
-        try {
-          const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              state.products = parsed.map(sanitizeBuyerProduct);
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn('Catalog load fallback:', err);
-        }
-        state.products = buildSampleCatalog();
-        saveCatalog();
-      }
-
-      // Ensures only buyer-safe fields exist (never stores cost, profit, or sales)
-      function sanitizeBuyerProduct(item) {
-        const cleanAvail = {};
-        if (item.available && typeof item.available === 'object') {
-          Object.keys(item.available).forEach(col => {
-            const list = Array.isArray(item.available[col]) ? item.available[col] : [];
-            const validSizes = Array.from(new Set(list.map(s => String(s).trim().toUpperCase()).filter(Boolean)));
-            if (validSizes.length > 0) {
-              cleanAvail[String(col).trim()] = validSizes;
+      function sanitizeProduct(item) {
+        var cleanVariants = {};
+        if (item && item.variants && typeof item.variants === 'object') {
+          Object.keys(item.variants).forEach(function (col) {
+            var sizeObj = item.variants[col];
+            if (sizeObj && typeof sizeObj === 'object') {
+              var cleanSizes = {};
+              Object.keys(sizeObj).forEach(function (sz) {
+                var qty = Math.max(0, parseInt(sizeObj[sz], 10) || 0);
+                cleanSizes[String(sz).trim().toUpperCase()] = qty;
+              });
+              if (Object.keys(cleanSizes).length > 0) {
+                cleanVariants[String(col).trim()] = cleanSizes;
+              }
             }
           });
         }
         return {
-          id: String(item.id || ('prod-' + Math.random().toString(36).slice(2, 9))),
-          brand: String(item.brand || 'Brand').trim(),
-          product: String(item.product || 'Product').trim(),
-          price: Math.max(0, Number(item.price) || 0),
-          photo: String(item.photo || ''),
-          available: cleanAvail
+          id: String((item && item.id) || ('ys-' + Date.now() + '-' + Math.floor(Math.random() * 1000))),
+          brand: String((item && item.brand) || 'Brand').trim(),
+          type: String((item && item.type) || 'Apparel').trim(),
+          title: String((item && item.title) || ((item && item.brand) || 'Product') + ' ' + ((item && item.type) || '')).trim(),
+          price: Math.max(0, Number((item && item.price) || 0) || 0),
+          photo: String((item && item.photo) || ''),
+          variants: cleanVariants
         };
       }
 
-      function saveCatalog() {
+      function loadCatalog() {
         try {
-          localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(state.products.map(sanitizeBuyerProduct)));
+          var raw = safeGetStorage(CATALOG_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.products = parsed.map(sanitizeProduct);
+              return;
+            }
+          }
         } catch (err) {
-          showToast('Storage full! Try smaller photos or fewer items.', 'error');
+          console.warn('Catalog load fallback to seed:', err);
+        }
+        state.products = buildSeedCatalog();
+        saveCatalog();
+      }
+
+      function saveCatalog() {
+        var ok = safeSetStorage(CATALOG_KEY, JSON.stringify(state.products.map(sanitizeProduct)));
+        if (!ok) {
+          showToast('Storage full. Use smaller photos or export JSON.', 'error');
         }
       }
 
-      function getAvailableColours(product) {
-        const avail = product.available || {};
-        return Object.keys(avail).filter(col => Array.isArray(avail[col]) && avail[col].length > 0);
+      function getColours(product) {
+        return Object.keys(product.variants || {});
       }
 
-      function getAvailableSizesForColour(product, colour) {
-        const list = (product.available && product.available[colour]) || [];
-        return list.slice().sort((a, b) => ALL_KNOWN_SIZES.indexOf(a) - ALL_KNOWN_SIZES.indexOf(b));
+      function getSizesForColour(product, colour) {
+        var sizeObj = (product.variants && product.variants[colour]) || {};
+        return Object.keys(sizeObj).sort(function (a, b) {
+          var ia = SIZE_ORDER.indexOf(a);
+          var ib = SIZE_ORDER.indexOf(b);
+          if (ia === -1) ia = 99;
+          if (ib === -1) ib = 99;
+          return ia - ib;
+        });
       }
 
-      function isProductInStock(product) {
-        return getAvailableColours(product).length > 0;
+      function getStock(product, colour, size) {
+        if (!product.variants || !product.variants[colour]) return 0;
+        return Math.max(0, Number(product.variants[colour][size]) || 0);
       }
 
-      function formatINR(amount) {
-        return '₹' + Math.round(Number(amount) || 0).toLocaleString('en-IN');
+      function getTotalStock(product) {
+        var total = 0;
+        getColours(product).forEach(function (col) {
+          getSizesForColour(product, col).forEach(function (sz) {
+            total += getStock(product, col, sz);
+          });
+        });
+        return total;
+      }
+
+      function formatINR(num) {
+        return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
       }
 
       function escapeHtml(str) {
-        return String(str ?? '')
+        return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -476,53 +566,441 @@
           .replace(/'/g, '&#39;');
       }
 
-      function showToast(msg, type = 'success') {
-        const container = document.getElementById('toast-container');
-        const el = document.createElement('div');
-        const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
-        el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold max-w-sm text-center transition-all duration-300 opacity-0 -translate-y-2`;
+      function showToast(msg, type) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+        var el = document.createElement('div');
+        var bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+        el.className = bg + ' text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold max-w-sm text-center transition-all duration-300 opacity-0 -translate-y-2';
         el.textContent = msg;
         container.appendChild(el);
-        requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
-        setTimeout(() => {
+        requestAnimationFrame(function () {
+          el.classList.remove('opacity-0', '-translate-y-2');
+        });
+        setTimeout(function () {
           el.classList.add('opacity-0', '-translate-y-2');
-          setTimeout(() => el.remove(), 300);
-        }, 2600);
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, 2500);
       }
 
       function initTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
-        const isDark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        applyTheme(isDark);
+        var saved = safeGetStorage(THEME_KEY);
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved ? saved === 'dark' : prefersDark);
       }
 
       function applyTheme(isDark) {
         document.documentElement.classList.toggle('dark', isDark);
-        document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
-        document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0f172a' : '#ffffff');
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        var icon = document.getElementById('theme-icon');
+        if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
+        safeSetStorage(THEME_KEY, isDark ? 'dark' : 'light');
       }
 
-      function getFallbackPhotoHtml(brand, product) {
-        return `
-          <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-50 dark:from-slate-800 dark:to-slate-900 text-slate-400 dark:text-slate-500 p-4">
-            <svg class="w-11 h-11 mb-1.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
-            </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(brand)}</span>
-            <span class="text-[10px] text-slate-400 dark:text-slate-500">${escapeHtml(product)}</span>
-          </div>`;
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
       }
 
-      // Compress image on device before saving
-      function compressImageFile(file, onDone) {
-        const reader = new FileReader();
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function getFallbackSvg(brand, title) {
+        return '' +
+          '<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-50 dark:from-slate-800 dark:to-slate-900 p-4 text-center">' +
+          '<div class="w-12 h-12 rounded-2xl bg-indigo-600/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-2">' +
+          '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">' +
+          '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>' +
+          '</svg>' +
+          '</div>' +
+          '<span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">' + escapeHtml(brand) + '</span>' +
+          '<span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">' + escapeHtml(title) + '</span>' +
+          '</div>';
+      }
+
+      // =========================================================
+      // RENDER CATALOG
+      // =========================================================
+      function renderCatalog() {
+        var sellerBanner = document.getElementById('seller-banner');
+        if (sellerBanner) sellerBanner.classList.toggle('hidden', !state.sellerUnlocked);
+
+        // Unique Brands
+        var brandMap = {};
+        state.products.forEach(function (p) { brandMap[p.brand] = true; });
+        var brands = Object.keys(brandMap).sort();
+
+        var pillsRow = document.getElementById('brand-pills-row');
+        if (pillsRow) {
+          var allBrands = ['ALL'].concat(brands);
+          pillsRow.innerHTML = allBrands.map(function (b) {
+            var active = state.brandFilter === b;
+            var label = b === 'ALL' ? 'All Brands' : b;
+            return '<button type="button" data-brand-pill="' + escapeHtml(b) + '" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ' +
+              (active ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800') +
+              '">' + escapeHtml(label) + '</button>';
+          }).join('');
+        }
+
+        // Dynamic Product Type dropdown
+        var typeMap = {};
+        state.products.forEach(function (p) {
+          if (state.brandFilter === 'ALL' || p.brand === state.brandFilter) {
+            typeMap[p.type] = true;
+          }
+        });
+        var types = Object.keys(typeMap).sort();
+        var typeSelect = document.getElementById('cat-type-select');
+        if (typeSelect) {
+          typeSelect.innerHTML = '<option value="ALL">All Types (' + types.length + ')</option>' +
+            types.map(function (t) {
+              return '<option value="' + escapeHtml(t) + '"' + (state.typeFilter === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>';
+            }).join('');
+        }
+
+        // In Stock Only button appearance
+        var inStockBtn = document.getElementById('btn-toggle-instock');
+        if (inStockBtn) {
+          inStockBtn.setAttribute('aria-pressed', state.inStockOnly ? 'true' : 'false');
+          inStockBtn.className = state.inStockOnly
+            ? 'h-10 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition'
+            : 'h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition';
+        }
+
+        // Filter products
+        var q = state.search.trim().toLowerCase();
+        var filtered = state.products.filter(function (p) {
+          if (state.brandFilter !== 'ALL' && p.brand !== state.brandFilter) return false;
+          if (state.typeFilter !== 'ALL' && p.type !== state.typeFilter) return false;
+          if (state.inStockOnly && getTotalStock(p) <= 0) return false;
+          if (q) {
+            var hay = (p.brand + ' ' + p.type + ' ' + p.title + ' ' + getColours(p).join(' ')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var countLabel = document.getElementById('cat-count-label');
+        if (countLabel) countLabel.textContent = 'Showing ' + filtered.length + ' item' + (filtered.length === 1 ? '' : 's');
+
+        var summary = document.getElementById('cat-filter-summary');
+        if (summary) summary.textContent = state.brandFilter === 'ALL' ? 'All Brands' : state.brandFilter;
+
+        var grid = document.getElementById('catalog-grid');
+        if (!grid) return;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '' +
+            '<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2">' +
+            '<p class="text-sm font-bold">No matching products</p>' +
+            '<p class="text-xs text-slate-500">Tap "Reset Filters" to view all styles.</p>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (p) {
+          var colours = getColours(p);
+          var activeCol = state.selectedColour[p.id];
+          if (!activeCol || colours.indexOf(activeCol) === -1) {
+            activeCol = colours[0] || '';
+            state.selectedColour[p.id] = activeCol;
+          }
+
+          var sizes = activeCol ? getSizesForColour(p, activeCol) : [];
+          var activeSz = state.selectedSize[p.id];
+          if (!activeSz || sizes.indexOf(activeSz) === -1) {
+            var firstInStock = sizes.find(function (s) { return getStock(p, activeCol, s) > 0; });
+            activeSz = firstInStock || sizes[0] || '';
+            state.selectedSize[p.id] = activeSz;
+          }
+
+          var selectedStock = (activeCol && activeSz) ? getStock(p, activeCol, activeSz) : 0;
+
+          var photoHtml = p.photo
+            ? '<img src="' + escapeHtml(p.photo) + '" alt="' + escapeHtml(p.title) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />' +
+              '<div style="display:none" class="w-full h-full flex-col items-center justify-center bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-400">' + escapeHtml(p.brand) + '</div>'
+            : getFallbackSvg(p.brand, p.title);
+
+          var sellerOverlay = state.sellerUnlocked
+            ? '<div class="absolute top-2 right-2 flex items-center gap-1.5">' +
+              '<button type="button" data-edit-prod="' + escapeHtml(p.id) + '" class="px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-[10px] font-bold shadow">Edit / Photo</button>' +
+              '<button type="button" data-del-prod="' + escapeHtml(p.id) + '" class="px-2 py-1 rounded-lg bg-rose-600/90 text-white text-[10px] font-bold shadow">Delete</button>' +
+              '</div>'
+            : '';
+
+          return '' +
+            '<article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col justify-between">' +
+              '<div>' +
+                '<div class="relative aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">' +
+                  photoHtml +
+                  '<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/90 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider shadow-sm">' +
+                    escapeHtml(p.brand) +
+                  '</span>' +
+                  sellerOverlay +
+                '</div>' +
+
+                '<div class="p-3.5 space-y-2.5">' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<h3 class="text-sm font-extrabold leading-snug truncate">' + escapeHtml(p.title) + '</h3>' +
+                      '<p class="text-[11px] text-slate-400">' + escapeHtml(p.type) + '</p>' +
+                    '</div>' +
+                    '<span class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">' + formatINR(p.price) + '</span>' +
+                  '</div>' +
+
+                  '<div>' +
+                    '<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Colour</p>' +
+                    '<div class="flex flex-wrap gap-1.5">' +
+                      colours.map(function (col) {
+                        var isSel = col === activeCol;
+                        return '<button type="button" data-pick-col="' + escapeHtml(col) + '" data-pid="' + escapeHtml(p.id) + '" class="px-2.5 py-1 rounded-xl text-xs font-semibold transition active:scale-95 ' +
+                          (isSel ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300') +
+                          '">' + escapeHtml(col) + '</button>';
+                      }).join('') +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div>' +
+                    '<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Size</p>' +
+                    '<div class="grid grid-cols-4 gap-1.5">' +
+                      sizes.map(function (sz) {
+                        var qty = getStock(p, activeCol, sz);
+                        var isSzSel = sz === activeSz;
+                        return '<button type="button" data-pick-sz="' + escapeHtml(sz) + '" data-pid="' + escapeHtml(p.id) + '" class="py-1.5 px-1 rounded-xl border text-center transition active:scale-95 ' +
+                          (isSzSel
+                            ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-extrabold'
+                            : qty <= 0
+                            ? 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-400 line-through'
+                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold') +
+                          '">' +
+                          '<span class="block text-xs">' + escapeHtml(sz) + '</span>' +
+                          '<span class="block text-[9px] ' + (qty <= 0 ? 'text-rose-400' : 'text-emerald-600 dark:text-emerald-400') + '">' + (qty <= 0 ? 'Out' : qty + ' left') + '</span>' +
+                        '</button>';
+                      }).join('') +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="px-3.5 pb-3.5">' +
+                '<button type="button" data-add-bag="' + escapeHtml(p.id) + '"' + (selectedStock <= 0 ? ' disabled' : '') +
+                  ' class="w-full h-10 rounded-xl font-bold text-xs flex items-center justify-center transition active:scale-[0.98] ' +
+                  (selectedStock > 0
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed') +
+                  '">' +
+                  (selectedStock > 0
+                    ? '+ Add to Inquiry (' + escapeHtml(activeCol) + ' • ' + escapeHtml(activeSz) + ')'
+                    : 'Out of Stock') +
+                '</button>' +
+              '</div>' +
+            '</article>';
+        }).join('');
+      }
+
+      // =========================================================
+      // INQUIRY BAG & WHATSAPP
+      // =========================================================
+      function updateBagBadge() {
+        var total = state.bag.reduce(function (sum, item) { return sum + item.qty; }, 0);
+        var badge = document.getElementById('bag-count-badge');
+        if (badge) badge.textContent = String(total);
+      }
+
+      function addToBag(productId) {
+        var p = state.products.find(function (x) { return x.id === productId; });
+        if (!p) return;
+        var col = state.selectedColour[p.id];
+        var sz = state.selectedSize[p.id];
+        var stock = getStock(p, col, sz);
+        if (!col || !sz || stock <= 0) {
+          showToast('Selected size is out of stock', 'error');
+          return;
+        }
+        var existing = state.bag.find(function (b) {
+          return b.id === p.id && b.colour === col && b.size === sz;
+        });
+        if (existing) {
+          if (existing.qty >= stock) {
+            showToast('Only ' + stock + ' available in ' + col + ' (' + sz + ')', 'error');
+            return;
+          }
+          existing.qty += 1;
+        } else {
+          state.bag.push({
+            id: p.id,
+            brand: p.brand,
+            title: p.title,
+            price: p.price,
+            colour: col,
+            size: sz,
+            qty: 1
+          });
+        }
+        updateBagBadge();
+        showToast('Added ' + p.title + ' (' + sz + ') to Inquiry');
+      }
+
+      function renderBagModal() {
+        var listEl = document.getElementById('bag-items-list');
+        var footerEl = document.getElementById('bag-footer');
+        if (!listEl || !footerEl) return;
+
+        if (state.bag.length === 0) {
+          listEl.innerHTML = '<div class="py-10 text-center space-y-1"><p class="text-sm font-bold text-slate-600 dark:text-slate-300">Your Inquiry Bag is empty</p><p class="text-xs text-slate-400">Tap "+ Add to Inquiry" on any product card.</p></div>';
+          footerEl.classList.add('hidden');
+          return;
+        }
+
+        footerEl.classList.remove('hidden');
+        var total = 0;
+        listEl.innerHTML = state.bag.map(function (item, idx) {
+          var line = item.qty * item.price;
+          total += line;
+          return '' +
+            '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<p class="text-xs font-extrabold truncate">' + escapeHtml(item.title) + '</p>' +
+                '<p class="text-[11px] text-slate-500">' + escapeHtml(item.colour) + ' • Size ' + escapeHtml(item.size) + ' • ' + formatINR(item.price) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<button type="button" data-bag-dec="' + idx + '" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-xs">−</button>' +
+                '<span class="text-xs font-extrabold w-5 text-center">' + item.qty + '</span>' +
+                '<button type="button" data-bag-inc="' + idx + '" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-xs">+</button>' +
+                '<button type="button" data-bag-rem="' + idx + '" class="text-rose-500 text-xs font-bold pl-1">✕</button>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        var totalEl = document.getElementById('bag-total-amount');
+        if (totalEl) totalEl.textContent = formatINR(total);
+      }
+
+      function sendWhatsAppOrder() {
+        if (state.bag.length === 0) return;
+        var nameInput = document.getElementById('buyer-name');
+        var phoneInput = document.getElementById('buyer-phone');
+        var name = (nameInput && nameInput.value.trim()) || 'Customer';
+        var phone = (phoneInput && phoneInput.value.trim()) || '';
+
+        var lines = ['Hello Yashvi Sports! I would like to inquire about:'];
+        var total = 0;
+        state.bag.forEach(function (item, i) {
+          var sub = item.qty * item.price;
+          total += sub;
+          lines.push((i + 1) + '. ' + item.title + ' | ' + item.colour + ' | Size ' + item.size + ' | Qty: ' + item.qty + ' (' + formatINR(sub) + ')');
+        });
+        lines.push('Estimated Total: ' + formatINR(total));
+        lines.push('Name: ' + name + (phone ? ' | Phone: ' + phone : ''));
+
+        var url = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+        window.open(url, '_blank');
+      }
+
+      // =========================================================
+      // SELLER LOGIN & MANAGEMENT
+      // =========================================================
+      function openSellerLogin() {
+        if (state.sellerUnlocked) {
+          showToast('Seller Mode is already unlocked', 'info');
+          return;
+        }
+        var titleEl = document.getElementById('seller-modal-title');
+        var bodyEl = document.getElementById('seller-modal-body');
+        if (!titleEl || !bodyEl) return;
+
+        titleEl.textContent = 'Seller Login';
+        bodyEl.innerHTML = '' +
+          '<p class="text-xs text-slate-500 dark:text-slate-400">Enter your case-sensitive Seller Password to add products, upload photos, and manage stock.</p>' +
+          '<div class="space-y-2">' +
+            '<div class="relative flex items-center">' +
+              '<input id="seller-pw-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter Seller Password" ' +
+                'class="w-full h-11 pl-3.5 pr-16 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none focus:border-indigo-500" />' +
+              '<button type="button" id="btn-toggle-pw" class="absolute right-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Show</button>' +
+            '</div>' +
+            '<p id="seller-pw-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400">Incorrect password. Check uppercase/lowercase letters and try again.</p>' +
+          '</div>' +
+          '<button type="button" id="btn-unlock-submit" class="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm active:scale-[0.99] transition">Unlock Seller Mode</button>';
+
+        closeModal('bag-modal');
+        openModal('seller-modal');
+
+        var input = document.getElementById('seller-pw-input');
+        var toggleBtn = document.getElementById('btn-toggle-pw');
+        var errEl = document.getElementById('seller-pw-error');
+        var submitBtn = document.getElementById('btn-unlock-submit');
+
+        if (toggleBtn && input) {
+          toggleBtn.addEventListener('click', function () {
+            var isPw = input.type === 'password';
+            input.type = isPw ? 'text' : 'password';
+            toggleBtn.textContent = isPw ? 'Hide' : 'Show';
+            input.focus();
+          });
+        }
+
+        function attemptUnlock() {
+          if (!input) return;
+          if (input.value === getSellerPassword()) {
+            state.sellerUnlocked = true;
+            closeModal('seller-modal');
+            renderCatalog();
+            showToast('Seller Mode Unlocked!');
+          } else {
+            if (errEl) errEl.classList.remove('hidden');
+            input.classList.add('border-rose-500');
+            input.focus();
+          }
+        }
+
+        if (submitBtn) submitBtn.addEventListener('click', attemptUnlock);
+        if (input) {
+          input.addEventListener('input', function () {
+            if (errEl) errEl.classList.add('hidden');
+            input.classList.remove('border-rose-500');
+          });
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              attemptUnlock();
+            }
+          });
+          setTimeout(function () {
+            try { input.focus(); } catch (err) {}
+          }, 100);
+        }
+      }
+
+      function onLogoTap() {
+        if (state.sellerUnlocked) {
+          showToast('Seller Mode is already unlocked', 'info');
+          return;
+        }
+        state.logoTapCount += 1;
+        clearTimeout(state.logoTapTimer);
+        state.logoTapTimer = setTimeout(function () {
+          state.logoTapCount = 0;
+        }, 2500);
+        if (state.logoTapCount >= 5) {
+          state.logoTapCount = 0;
+          clearTimeout(state.logoTapTimer);
+          openSellerLogin();
+        }
+      }
+
+      function compressPhoto(file, callback) {
+        var reader = new FileReader();
         reader.onload = function (e) {
-          const img = new Image();
+          var img = new Image();
           img.onload = function () {
-            const maxDim = 640;
-            let w = img.width;
-            let h = img.height;
+            var maxDim = 640;
+            var w = img.width;
+            var h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w >= h) {
                 h = Math.round((h * maxDim) / w);
@@ -532,288 +1010,125 @@
                 h = maxDim;
               }
             }
-            const canvas = document.createElement('canvas');
+            var canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
+            var ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            onDone(canvas.toDataURL('image/jpeg', 0.72));
+            callback(canvas.toDataURL('image/jpeg', 0.72));
           };
           img.onerror = function () {
-            showToast('Could not read image file.', 'error');
+            showToast('Could not read photo file', 'error');
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       }
 
-      // =========================================================
-      // PASSWORD-PROTECTED SELLER MODE & SELLER EDITOR
-      // =========================================================
-      function openSellerPasswordPrompt() {
-        const modal = document.getElementById('seller-modal');
-        const titleEl = document.getElementById('seller-modal-title');
-        const bodyEl = document.getElementById('seller-modal-body');
-        if (!modal || !titleEl || !bodyEl) return;
-
-        titleEl.textContent = 'Seller Password Login';
-        bodyEl.innerHTML = `
-          <p class="text-xs text-slate-500 dark:text-slate-400">Enter your strong Seller Password (case-sensitive) to manage photos, prices, and available sizes.</p>
-          <div class="space-y-2">
-            <div class="relative flex items-center">
-              <input id="seller-password-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"
-                placeholder="Enter Seller Password"
-                class="w-full h-11 pl-3.5 pr-16 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none focus:border-indigo-500" />
-              <button type="button" id="btn-toggle-login-pw"
-                class="absolute right-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700">
-                Show
-              </button>
-            </div>
-            <p id="seller-login-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400">
-              Incorrect password. Check capitalization and try again.
-            </p>
-          </div>
-          <button type="button" id="btn-verify-password" class="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm active:scale-[0.99] transition">
-            Unlock Seller Mode
-          </button>
-        `;
-
-        // Ensure modal opens cleanly even if another modal was open
-        closeModal('bag-modal');
-        openModal('seller-modal');
-
-        const input = document.getElementById('seller-password-input');
-        const toggleBtn = document.getElementById('btn-toggle-login-pw');
-        const errorEl = document.getElementById('seller-login-error');
-        const verifyBtn = document.getElementById('btn-verify-password');
-
-        if (toggleBtn && input) {
-          toggleBtn.addEventListener('click', () => {
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
-            input.focus();
-          });
-        }
-
-        const verify = () => {
-          if (!input) return;
-          const entered = input.value;
-          if (entered === getSellerPassword()) {
-            state.sellerUnlocked = true;
-            closeModal('seller-modal');
-            renderCatalog();
-            showToast('Seller Mode unlocked');
-          } else {
-            if (errorEl) {
-              errorEl.classList.remove('hidden');
-            }
-            input.classList.add('border-rose-500');
-            showToast('Incorrect password', 'error');
-            input.focus();
-          }
-        };
-
-        if (verifyBtn) {
-          verifyBtn.addEventListener('click', verify);
-        }
-        if (input) {
-          input.addEventListener('input', () => {
-            if (errorEl) errorEl.classList.add('hidden');
-            input.classList.remove('border-rose-500');
-          });
-          input.addEventListener('keydown', e => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              verify();
-            }
-          });
-          setTimeout(() => {
-            try { input.focus(); } catch (_) {}
-          }, 80);
-        }
-      }
-
-      function openChangePasswordModal() {
+      function openProductEditor(product) {
         if (!state.sellerUnlocked) return;
-        document.getElementById('seller-modal-title').textContent = 'Change Seller Password';
-        document.getElementById('seller-modal-body').innerHTML = `
-          <div class="space-y-2.5">
-            <div>
-              <label class="block text-xs font-semibold mb-1">New Strong Password (8+ chars, case-sensitive)</label>
-              <input id="new-seller-password-input" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off"
-                placeholder="Enter new strong password"
-                class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Confirm New Password</label>
-              <input id="confirm-seller-password-input" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off"
-                placeholder="Re-enter new password"
-                class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none focus:border-indigo-500" />
-            </div>
-            <p id="change-pw-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
-          </div>
-          <button type="button" id="btn-save-new-password" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm active:scale-[0.99] transition">
-            Save New Password
-          </button>
-        `;
+        var isEdit = Boolean(product);
+        var titleEl = document.getElementById('seller-modal-title');
+        var bodyEl = document.getElementById('seller-modal-body');
+        if (!titleEl || !bodyEl) return;
 
-        document.getElementById('btn-save-new-password').addEventListener('click', () => {
-          const pw = document.getElementById('new-seller-password-input').value;
-          const confirmPw = document.getElementById('confirm-seller-password-input').value;
-          const errEl = document.getElementById('change-pw-error');
+        var variantLines = isEdit
+          ? Object.keys(product.variants || {}).map(function (col) {
+              var parts = Object.keys(product.variants[col]).map(function (sz) {
+                return sz + '=' + product.variants[col][sz];
+              });
+              return col + ': ' + parts.join(', ');
+            }).join('\n')
+          : 'Black: M=4, L=5, XL=3, XXL=2';
 
-          if (pw.length < 8) {
-            errEl.textContent = 'Password must be at least 8 characters long.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          if (pw !== confirmPw) {
-            errEl.textContent = 'Passwords do not match.';
-            errEl.classList.remove('hidden');
-            return;
-          }
+        titleEl.textContent = isEdit ? 'Edit Product & Photo' : 'Add New Product';
+        bodyEl.innerHTML = '' +
+          '<div class="grid grid-cols-2 gap-2">' +
+            '<div><label class="block text-[11px] font-semibold mb-1">Brand</label>' +
+            '<input id="ed-brand" type="text" value="' + escapeHtml(isEdit ? product.brand : '') + '" placeholder="Adidas" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>' +
+            '<div><label class="block text-[11px] font-semibold mb-1">Product Type</label>' +
+            '<input id="ed-type" type="text" value="' + escapeHtml(isEdit ? product.type : '') + '" placeholder="Trackpant" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>' +
+          '</div>' +
+          '<div><label class="block text-[11px] font-semibold mb-1">Title</label>' +
+          '<input id="ed-title" type="text" value="' + escapeHtml(isEdit ? product.title : '') + '" placeholder="Adidas Tapered Trackpant" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>' +
+          '<div><label class="block text-[11px] font-semibold mb-1">Selling Price (₹)</label>' +
+          '<input id="ed-price" type="number" min="0" value="' + escapeHtml(isEdit ? product.price : 599) + '" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none" /></div>' +
+          '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">' +
+            '<p class="text-[11px] font-bold">Product Photo</p>' +
+            '<div class="flex gap-2">' +
+              '<button type="button" id="ed-upload-photo" class="h-9 px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold">Upload from Phone</button>' +
+              '<input id="ed-photo-url" type="url" value="' + escapeHtml(isEdit && product.photo && product.photo.indexOf('data:') !== 0 ? product.photo : '') + '" placeholder="Or paste image URL..." class="flex-1 h-9 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none" />' +
+            '</div>' +
+          '</div>' +
+          '<div><label class="block text-[11px] font-semibold mb-1">Colours, Sizes &amp; Stock (1 colour per line)</label>' +
+          '<textarea id="ed-variants" rows="4" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none">' + escapeHtml(variantLines) + '</textarea></div>' +
+          '<button type="button" id="ed-save-prod" class="w-full h-11 rounded-xl bg-emerald-600 text-white text-sm font-bold">' + (isEdit ? 'Save Changes' : 'Add Product') + '</button>';
 
-          setSellerPassword(pw);
-          closeModal('seller-modal');
-          showToast('Seller password updated!');
+        var tempPhoto = isEdit ? product.photo : '';
+        state.editingPhotoProductId = isEdit ? product.id : '__NEW__';
+
+        document.getElementById('ed-upload-photo').addEventListener('click', function () {
+          var fileInput = document.getElementById('seller-photo-input');
+          if (fileInput) fileInput.click();
         });
 
-        openModal('seller-modal');
-      }
-
-      function openSellerPhotoModal(productId) {
-        if (!state.sellerUnlocked) return;
-        const p = state.products.find(x => x.id === productId);
-        if (!p) return;
-        state.editingPhotoProductId = productId;
-
-        document.getElementById('seller-modal-title').textContent = `${p.brand} ${p.product} — Photo`;
-        document.getElementById('seller-modal-body').innerHTML = `
-          <button type="button" id="btn-pick-photo" class="w-full h-11 rounded-xl bg-indigo-600 text-white font-bold text-xs">
-            Choose Photo from Device
-          </button>
-          <div class="flex gap-2">
-            <input id="seller-photo-url" type="url" value="${p.photo && !p.photo.startsWith('data:') ? escapeHtml(p.photo) : ''}"
-              placeholder="Or paste image URL..." class="flex-1 h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
-            <button type="button" id="btn-save-photo-url" class="h-10 px-3.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold">
-              Save URL
-            </button>
-          </div>
-          ${p.photo ? `<button type="button" id="btn-clear-photo" class="w-full h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">Remove Photo</button>` : ''}
-        `;
-
-        document.getElementById('btn-pick-photo').onclick = () => {
-          document.getElementById('seller-photo-input').click();
+        // Temporary holder for newly picked photo during modal session
+        window.__yashviPendingPhoto = function (dataUrl) {
+          tempPhoto = dataUrl;
+          showToast('Photo ready! Tap Save to apply.', 'info');
         };
-        document.getElementById('btn-save-photo-url').onclick = () => {
-          const u = document.getElementById('seller-photo-url').value.trim();
-          if (!u) {
-            showToast('Enter a valid URL.', 'error');
-            return;
-          }
-          p.photo = u;
-          saveCatalog();
-          closeModal('seller-modal');
-          renderCatalog();
-          showToast('Photo saved!');
-        };
-        const clearBtn = document.getElementById('btn-clear-photo');
-        if (clearBtn) {
-          clearBtn.onclick = () => {
-            p.photo = '';
-            saveCatalog();
-            closeModal('seller-modal');
-            renderCatalog();
-            showToast('Photo removed', 'info');
-          };
-        }
 
-        openModal('seller-modal');
-      }
+        document.getElementById('ed-save-prod').addEventListener('click', function () {
+          var brand = document.getElementById('ed-brand').value.trim();
+          var type = document.getElementById('ed-type').value.trim() || 'Apparel';
+          var title = document.getElementById('ed-title').value.trim() || (brand + ' ' + type);
+          var price = Math.max(0, Number(document.getElementById('ed-price').value) || 0);
+          var urlVal = document.getElementById('ed-photo-url').value.trim();
+          var rawLines = document.getElementById('ed-variants').value.split('\n');
 
-      function openSellerProductEditor(existingProduct = null) {
-        if (!state.sellerUnlocked) return;
-        const isEdit = Boolean(existingProduct);
-        const initBrand = isEdit ? existingProduct.brand : '';
-        const initProduct = isEdit ? existingProduct.product : '';
-        const initPrice = isEdit ? existingProduct.price : 599;
-        // Format available map as "Colour: M, L, XL" per line
-        const linesText = isEdit
-          ? Object.entries(existingProduct.available || {})
-              .map(([col, sizes]) => `${col}: ${sizes.join(', ')}`)
-              .join('\n')
-          : 'Black: M, L, XL, XXL';
-
-        document.getElementById('seller-modal-title').textContent = isEdit ? 'Edit Product' : 'Add Buyer Product';
-        document.getElementById('seller-modal-body').innerHTML = `
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Brand</label>
-              <input id="ed-brand" type="text" value="${escapeHtml(initBrand)}" placeholder="Adidas" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold mb-1">Product Name</label>
-              <input id="ed-product" type="text" value="${escapeHtml(initProduct)}" placeholder="Track Pant" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Selling Price (₹)</label>
-            <input id="ed-price" type="number" min="0" value="${initPrice}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Available Colours &amp; Sizes (1 colour per line)</label>
-            <textarea id="ed-avail-lines" rows="4" placeholder="Black: M, L, XL&#10;Navy: L, XXL"
-              class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none">${escapeHtml(linesText)}</textarea>
-          </div>
-          <div class="flex gap-2 pt-1">
-            ${isEdit ? `<button type="button" id="ed-delete-btn" class="h-11 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">Delete</button>` : ''}
-            <button type="button" id="ed-save-btn" class="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-sm font-bold">
-              ${isEdit ? 'Save Changes' : 'Add to Catalog'}
-            </button>
-          </div>
-        `;
-
-        document.getElementById('ed-save-btn').onclick = () => {
-          const brand = document.getElementById('ed-brand').value.trim();
-          const product = document.getElementById('ed-product').value.trim();
-          const price = Math.max(0, Number(document.getElementById('ed-price').value) || 0);
-          const rawLines = document.getElementById('ed-avail-lines').value.split('\n');
-
-          if (!brand || !product) {
-            showToast('Brand and Product Name are required.', 'error');
+          if (!brand) {
+            showToast('Brand is required', 'error');
             return;
           }
 
-          const availMap = {};
-          rawLines.forEach(line => {
-            const trimmed = line.trim();
+          var variants = {};
+          rawLines.forEach(function (line) {
+            var trimmed = line.trim();
             if (!trimmed) return;
-            const parts = trimmed.split(':');
-            if (parts.length >= 2) {
-              const col = parts[0].trim();
-              const sizes = parts.slice(1).join(':').split(',')
-                .map(s => s.trim().toUpperCase())
-                .filter(Boolean);
-              if (col && sizes.length > 0) {
-                availMap[col] = Array.from(new Set(sizes));
-              }
+            var idx = trimmed.indexOf(':');
+            if (idx === -1) return;
+            var col = trimmed.slice(0, idx).trim();
+            var rest = trimmed.slice(idx + 1).split(',');
+            var sizes = {};
+            rest.forEach(function (part) {
+              var kv = part.split('=');
+              var sz = (kv[0] || '').trim().toUpperCase();
+              if (!sz) return;
+              var qty = kv.length > 1 ? Math.max(0, parseInt(kv[1], 10) || 0) : 1;
+              sizes[sz] = qty;
+            });
+            if (col && Object.keys(sizes).length > 0) {
+              variants[col] = sizes;
             }
           });
 
+          var finalPhoto = urlVal || tempPhoto;
           if (isEdit) {
-            existingProduct.brand = brand;
-            existingProduct.product = product;
-            existingProduct.price = price;
-            existingProduct.available = availMap;
+            product.brand = brand;
+            product.type = type;
+            product.title = title;
+            product.price = price;
+            product.photo = finalPhoto;
+            product.variants = variants;
           } else {
             state.products.unshift({
-              id: 'prod-' + Date.now(),
-              brand,
-              product,
-              price,
-              photo: '',
-              available: availMap
+              id: 'ys-' + Date.now(),
+              brand: brand,
+              type: type,
+              title: title,
+              price: price,
+              photo: finalPhoto,
+              variants: variants
             });
           }
 
@@ -821,240 +1136,280 @@
           closeModal('seller-modal');
           renderCatalog();
           showToast(isEdit ? 'Product updated!' : 'Product added!');
-        };
-
-        if (isEdit) {
-          document.getElementById('ed-delete-btn').onclick = () => {
-            state.products = state.products.filter(x => x.id !== existingProduct.id);
-            saveCatalog();
-            closeModal('seller-modal');
-            renderCatalog();
-            showToast('Product removed', 'info');
-          };
-        }
+        });
 
         openModal('seller-modal');
       }
 
-      function exportBuyerCatalogJson() {
-        if (!state.sellerUnlocked) return;
-        const cleanData = state.products.map(sanitizeBuyerProduct);
-        const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+      function openChangePasswordModal() {
+        var titleEl = document.getElementById('seller-modal-title');
+        var bodyEl = document.getElementById('seller-modal-body');
+        if (!titleEl || !bodyEl) return;
+
+        titleEl.textContent = 'Change Seller Password';
+        bodyEl.innerHTML = '' +
+          '<input id="new-pw-1" type="password" placeholder="New Password (8+ chars)" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />' +
+          '<input id="new-pw-2" type="password" placeholder="Confirm New Password" class="w-full h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />' +
+          '<p id="new-pw-err" class="hidden text-xs font-semibold text-rose-600"></p>' +
+          '<button type="button" id="btn-save-pw" class="w-full h-11 rounded-xl bg-emerald-600 text-white font-bold text-sm">Save Password</button>';
+
+        document.getElementById('btn-save-pw').addEventListener('click', function () {
+          var p1 = document.getElementById('new-pw-1').value;
+          var p2 = document.getElementById('new-pw-2').value;
+          var err = document.getElementById('new-pw-err');
+          if (p1.length < 8) {
+            err.textContent = 'Password must be at least 8 characters.';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (p1 !== p2) {
+            err.textContent = 'Passwords do not match.';
+            err.classList.remove('hidden');
+            return;
+          }
+          safeSetStorage(PASSWORD_KEY, p1);
+          closeModal('seller-modal');
+          showToast('Seller password updated!');
+        });
+
+        openModal('seller-modal');
+      }
+
+      function exportJson() {
+        var blob = new Blob([JSON.stringify(state.products, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
         a.href = url;
-        a.download = `yashvi_buyer_catalog_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = 'yashvi_buyer_catalog.json';
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Buyer catalog JSON exported!');
-      }
-
-      function importBuyerCatalogJson(file) {
-        if (!state.sellerUnlocked || !file) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            if (!Array.isArray(parsed) || parsed.length === 0) {
-              showToast('Invalid JSON catalog.', 'error');
-              return;
-            }
-            state.products = parsed.map(sanitizeBuyerProduct);
-            state.bag = [];
-            saveCatalog();
-            updateBagBadge();
-            renderCatalog();
-            showToast(`Loaded ${state.products.length} buyer products!`);
-          } catch (err) {
-            showToast('Could not read JSON file.', 'error');
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      function openModal(id) {
-        document.getElementById(id).classList.remove('hidden');
-      }
-      function closeModal(id) {
-        document.getElementById(id).classList.add('hidden');
+        showToast('Catalog JSON exported!');
       }
 
       function bindEvents() {
-        // Theme
-        // Secret 5-tap unlock on YS badge (also resets cleanly & never blocks opening)
-        document.getElementById('btn-ys-secret-badge').addEventListener('click', () => {
-          if (state.sellerUnlocked) {
-            showToast('Seller Mode is already unlocked', 'info');
-            return;
-          }
-          state.secretTapCount += 1;
-          clearTimeout(state.secretTapTimer);
-          state.secretTapTimer = setTimeout(() => {
-            state.secretTapCount = 0;
-          }, 2200);
+        var themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            applyTheme(!document.documentElement.classList.contains('dark'));
+          });
+        }
 
-          if (state.secretTapCount >= 5) {
-            state.secretTapCount = 0;
-            clearTimeout(state.secretTapTimer);
-            openSellerPasswordPrompt();
-          }
-        });
+        var pillsRow = document.getElementById('brand-pills-row');
+        if (pillsRow) {
+          pillsRow.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-brand-pill]');
+            if (!btn) return;
+            state.brandFilter = btn.getAttribute('data-brand-pill');
+            state.typeFilter = 'ALL';
+            renderCatalog();
+          });
+        }
 
-        // Discreet footer Seller Login link (opens password modal immediately on tap)
-        document.getElementById('btn-footer-seller-login').addEventListener('click', () => {
-          if (state.sellerUnlocked) {
-            showToast('Seller Mode is already unlocked', 'info');
-          } else {
-            openSellerPasswordPrompt();
-          }
-        });
+        var searchEl = document.getElementById('cat-search');
+        if (searchEl) {
+          searchEl.addEventListener('input', function (e) {
+            state.search = e.target.value;
+            renderCatalog();
+          });
+        }
 
-        // Seller Toolbar actions
-        document.getElementById('btn-lock-seller').addEventListener('click', () => {
-          state.sellerUnlocked = false;
-          renderCatalog();
-          showToast('Seller Mode locked', 'info');
-        });
-        document.getElementById('btn-seller-add-product').addEventListener('click', () => openSellerProductEditor(null));
-        document.getElementById('btn-seller-export-json').addEventListener('click', exportBuyerCatalogJson);
-        document.getElementById('btn-seller-import-json').addEventListener('click', () => {
-          document.getElementById('seller-json-input').click();
-        });
-        document.getElementById('btn-seller-change-pin').addEventListener('click', openChangePasswordModal);
+        var inStockBtn = document.getElementById('btn-toggle-instock');
+        if (inStockBtn) {
+          inStockBtn.addEventListener('click', function () {
+            state.inStockOnly = !state.inStockOnly;
+            renderCatalog();
+          });
+        }
 
-        document.getElementById('seller-json-input').addEventListener('change', e => {
-          if (e.target.files && e.target.files[0]) {
-            importBuyerCatalogJson(e.target.files[0]);
-            e.target.value = '';
-          }
-        });
+        var typeSelect = document.getElementById('cat-type-select');
+        if (typeSelect) {
+          typeSelect.addEventListener('change', function (e) {
+            state.typeFilter = e.target.value;
+            renderCatalog();
+          });
+        }
 
-        document.getElementById('seller-photo-input').addEventListener('change', e => {
-          const file = e.target.files && e.target.files[0];
-          if (!file || !state.editingPhotoProductId) return;
-          compressImageFile(file, dataUrl => {
-            const p = state.products.find(x => x.id === state.editingPhotoProductId);
-            if (p) {
-              p.photo = dataUrl;
+        var resetBtn = document.getElementById('btn-reset-filters');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            state.brandFilter = 'ALL';
+            state.typeFilter = 'ALL';
+            state.search = '';
+            state.inStockOnly = true;
+            if (searchEl) searchEl.value = '';
+            renderCatalog();
+          });
+        }
+
+        var grid = document.getElementById('catalog-grid');
+        if (grid) {
+          grid.addEventListener('click', function (e) {
+            var editBtn = e.target.closest('[data-edit-prod]');
+            if (editBtn && state.sellerUnlocked) {
+              var prod = state.products.find(function (x) { return x.id === editBtn.getAttribute('data-edit-prod'); });
+              if (prod) openProductEditor(prod);
+              return;
+            }
+            var delBtn = e.target.closest('[data-del-prod]');
+            if (delBtn && state.sellerUnlocked) {
+              var delId = delBtn.getAttribute('data-del-prod');
+              state.products = state.products.filter(function (x) { return x.id !== delId; });
               saveCatalog();
-              closeModal('seller-modal');
               renderCatalog();
-              showToast('Photo saved!');
+              showToast('Product deleted', 'info');
+              return;
+            }
+            var colBtn = e.target.closest('[data-pick-col]');
+            if (colBtn) {
+              state.selectedColour[colBtn.getAttribute('data-pid')] = colBtn.getAttribute('data-pick-col');
+              renderCatalog();
+              return;
+            }
+            var szBtn = e.target.closest('[data-pick-sz]');
+            if (szBtn) {
+              state.selectedSize[szBtn.getAttribute('data-pid')] = szBtn.getAttribute('data-pick-sz');
+              renderCatalog();
+              return;
+            }
+            var addBtn = e.target.closest('[data-add-bag]');
+            if (addBtn && !addBtn.disabled) {
+              addToBag(addBtn.getAttribute('data-add-bag'));
             }
           });
-          e.target.value = '';
-        });
+        }
 
-        // Filters
-        document.getElementById('brand-pills-row').addEventListener('click', e => {
-          const btn = e.target.closest('[data-brand-pill]');
-          if (!btn) return;
-          state.brandFilter = btn.getAttribute('data-brand-pill');
-          state.productFilter = 'ALL';
-          renderCatalog();
-        });
+        // Bag modal
+        var openBagBtn = document.getElementById('btn-open-bag');
+        if (openBagBtn) {
+          openBagBtn.addEventListener('click', function () {
+            renderBagModal();
+            openModal('bag-modal');
+          });
+        }
+        var closeBagBtn = document.getElementById('btn-close-bag');
+        if (closeBagBtn) closeBagBtn.addEventListener('click', function () { closeModal('bag-modal'); });
+        var bagBackdrop = document.getElementById('bag-backdrop');
+        if (bagBackdrop) bagBackdrop.addEventListener('click', function () { closeModal('bag-modal'); });
 
-        document.getElementById('cat-search').addEventListener('input', e => {
-          state.search = e.target.value;
-          renderCatalog();
-        });
+        var bagList = document.getElementById('bag-items-list');
+        if (bagList) {
+          bagList.addEventListener('click', function (e) {
+            var dec = e.target.closest('[data-bag-dec]');
+            if (dec) {
+              var di = Number(dec.getAttribute('data-bag-dec'));
+              if (state.bag[di].qty > 1) state.bag[di].qty -= 1;
+              else state.bag.splice(di, 1);
+              updateBagBadge();
+              renderBagModal();
+              return;
+            }
+            var inc = e.target.closest('[data-bag-inc]');
+            if (inc) {
+              state.bag[Number(inc.getAttribute('data-bag-inc'))].qty += 1;
+              updateBagBadge();
+              renderBagModal();
+              return;
+            }
+            var rem = e.target.closest('[data-bag-rem]');
+            if (rem) {
+              state.bag.splice(Number(rem.getAttribute('data-bag-rem')), 1);
+              updateBagBadge();
+              renderBagModal();
+            }
+          });
+        }
 
-        document.getElementById('btn-toggle-instock').addEventListener('click', () => {
-          state.inStockOnly = !state.inStockOnly;
-          renderCatalog();
-        });
+        var waBtn = document.getElementById('btn-send-whatsapp');
+        if (waBtn) waBtn.addEventListener('click', sendWhatsAppOrder);
 
-        document.getElementById('cat-product-select').addEventListener('change', e => {
-          state.productFilter = e.target.value;
-          renderCatalog();
-        });
+        // Seller modal close
+        var closeSellerBtn = document.getElementById('btn-close-seller-modal');
+        if (closeSellerBtn) closeSellerBtn.addEventListener('click', function () { closeModal('seller-modal'); });
+        var sellerBackdrop = document.getElementById('seller-backdrop');
+        if (sellerBackdrop) sellerBackdrop.addEventListener('click', function () { closeModal('seller-modal'); });
 
-        document.getElementById('btn-clear-filters').addEventListener('click', () => {
-          state.brandFilter = 'ALL';
-          state.productFilter = 'ALL';
-          state.search = '';
-          state.inStockOnly = true;
-          document.getElementById('cat-search').value = '';
-          renderCatalog();
-        });
-
-        // Catalog Card Interactions
-        document.getElementById('catalog-grid').addEventListener('click', e => {
-          const photoBtn = e.target.closest('[data-seller-photo]');
-          if (photoBtn && state.sellerUnlocked) {
-            openSellerPhotoModal(photoBtn.getAttribute('data-seller-photo'));
-            return;
-          }
-          const editBtn = e.target.closest('[data-seller-edit]');
-          if (editBtn && state.sellerUnlocked) {
-            const prod = state.products.find(x => x.id === editBtn.getAttribute('data-seller-edit'));
-            if (prod) openSellerProductEditor(prod);
-            return;
-          }
-          const colBtn = e.target.closest('.btn-pick-col');
-          if (colBtn) {
-            state.selectedColour[colBtn.getAttribute('data-pid')] = colBtn.getAttribute('data-col');
+        // Seller banner actions
+        var lockBtn = document.getElementById('btn-seller-lock');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', function () {
+            state.sellerUnlocked = false;
             renderCatalog();
-            return;
-          }
-          const szBtn = e.target.closest('.btn-pick-sz');
-          if (szBtn) {
-            state.selectedSize[szBtn.getAttribute('data-pid')] = szBtn.getAttribute('data-sz');
-            renderCatalog();
-            return;
-          }
-          const addBtn = e.target.closest('.btn-add-inquiry');
-          if (addBtn && !addBtn.disabled) {
-            addToBag(addBtn.getAttribute('data-add-pid'));
-          }
-        });
+            showToast('Seller Mode locked', 'info');
+          });
+        }
+        var addProdBtn = document.getElementById('btn-seller-add');
+        if (addProdBtn) addProdBtn.addEventListener('click', function () { openProductEditor(null); });
+        var exportBtn = document.getElementById('btn-seller-export');
+        if (exportBtn) exportBtn.addEventListener('click', exportJson);
+        var importBtn = document.getElementById('btn-seller-import');
+        if (importBtn) {
+          importBtn.addEventListener('click', function () {
+            var fi = document.getElementById('seller-json-input');
+            if (fi) fi.click();
+          });
+        }
+        var changePwBtn = document.getElementById('btn-seller-change-pw');
+        if (changePwBtn) changePwBtn.addEventListener('click', openChangePasswordModal);
 
-        // Inquiry Bag Modal
-        document.getElementById('btn-open-bag').addEventListener('click', () => {
-          renderBagModal();
-          openModal('bag-modal');
-        });
-        document.getElementById('btn-close-bag').addEventListener('click', () => closeModal('bag-modal'));
-        document.getElementById('bag-backdrop').addEventListener('click', () => closeModal('bag-modal'));
+        // Photo file input
+        var photoInput = document.getElementById('seller-photo-input');
+        if (photoInput) {
+          photoInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressPhoto(file, function (dataUrl) {
+              if (typeof window.__yashviPendingPhoto === 'function') {
+                window.__yashviPendingPhoto(dataUrl);
+              }
+            });
+            e.target.value = '';
+          });
+        }
 
-        document.getElementById('bag-items-list').addEventListener('click', e => {
-          const dec = e.target.closest('[data-bag-dec]');
-          if (dec) {
-            const idx = Number(dec.getAttribute('data-bag-dec'));
-            if (state.bag[idx].qty > 1) state.bag[idx].qty -= 1;
-            else state.bag.splice(idx, 1);
-            updateBagBadge();
-            renderBagModal();
-            return;
-          }
-          const inc = e.target.closest('[data-bag-inc]');
-          if (inc) {
-            state.bag[Number(inc.getAttribute('data-bag-inc'))].qty += 1;
-            updateBagBadge();
-            renderBagModal();
-            return;
-          }
-          const rem = e.target.closest('[data-bag-rem]');
-          if (rem) {
-            state.bag.splice(Number(rem.getAttribute('data-bag-rem')), 1);
-            updateBagBadge();
-            renderBagModal();
-          }
-        });
-
-        document.getElementById('btn-send-whatsapp').addEventListener('click', sendWhatsAppInquiry);
-
-        // Seller Modal Close
-        document.getElementById('btn-close-seller-modal').addEventListener('click', () => closeModal('seller-modal'));
-        document.getElementById('seller-backdrop').addEventListener('click', () => closeModal('seller-modal'));
+        // JSON import input
+        var jsonInput = document.getElementById('seller-json-input');
+        if (jsonInput) {
+          jsonInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              try {
+                var parsed = JSON.parse(ev.target.result);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  state.products = parsed.map(sanitizeProduct);
+                  saveCatalog();
+                  renderCatalog();
+                  showToast('Loaded ' + state.products.length + ' products!');
+                } else {
+                  showToast('Invalid catalog JSON', 'error');
+                }
+              } catch (err) {
+                showToast('Could not read JSON file', 'error');
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+        }
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        initTheme();
-        loadCatalog();
-        bindEvents();
-        updateBagBadge();
-        renderCatalog();
+      // Expose safe global triggers for inline onclick fallbacks
+      window.YashviApp = {
+        openSellerLogin: openSellerLogin,
+        onLogoTap: onLogoTap
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          initTheme();
+          loadCatalog();
+          bindEvents();
+          updateBagBadge();
+          renderCatalog();
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
       });
     })();
   </script>
