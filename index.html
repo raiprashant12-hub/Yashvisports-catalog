@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Mobile-first viewport with notch/safe-area support -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- iOS Home Screen Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Yashvi Catalog" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <title>Yashvi Sports Catalog</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .app-header {
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: 8px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .app-main {
+      padding-bottom: calc(var(--safe-bottom) + 28px);
+    }
+
+    .sheet-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: calc(var(--safe-bottom) + 18px);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+
+  <!-- Hidden inputs used only when Seller Mode is unlocked -->
+  <input type="file" id="seller-photo-input" accept="image/*" class="hidden" />
+  <input type="file" id="seller-json-input" accept=".json,application/json" class="hidden" />
+
+  <!-- =========================================================
+       1. BUYER TOP BAR (Clean, Buyer-Only Controls)
+  ========================================================== -->
+  <header class="app-header sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 px-3.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Left: Tap "YS" 5 times for discreet Seller Mode unlock -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-ys-secret-badge" type="button" aria-label="Yashvi Sports Badge"
+          class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 active:scale-95 transition">
+          YS
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-[16px] font-bold leading-tight tracking-tight truncate">Yashvi Sports Catalog</h1>
+          <p id="seller-mode-pill" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">Available Styles &amp; Sizes</p>
+        </div>
+      </div>
+
+      <!-- Right: Theme Toggle & Inquiry Bag -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle Dark Mode"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <span id="theme-icon" class="text-sm">🌙</span>
+        </button>
+
+        <button id="btn-open-bag" type="button" aria-label="Open Inquiry Bag"
+          class="h-9 px-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center gap-1.5 text-xs font-bold shadow-sm active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+          </svg>
+          <span>Inquiry</span>
+          <span id="bag-count-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-500 dark:bg-white dark:text-indigo-700 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. MAIN BUYER CATALOG VIEW
+  ========================================================== -->
+  <main class="app-main max-w-5xl mx-auto px-3.5 pt-3 space-y-3">
+    <!-- Seller Toolbar (Strictly hidden unless PIN-unlocked Seller Mode is active) -->
+    <div id="seller-toolbar" class="hidden bg-indigo-950 text-indigo-100 rounded-2xl p-3 border border-indigo-700/70 shadow-md space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Seller Mode Active</span>
+        <button id="btn-lock-seller" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">
+          Lock Seller Mode
+        </button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="btn-seller-add-product" type="button" class="h-9 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+          + Add Product
+        </button>
+        <button id="btn-seller-export-json" type="button" class="h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+          Save Catalog JSON
+        </button>
+        <button id="btn-seller-import-json" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-600">
+          Load Catalog JSON
+        </button>
+        <button id="btn-seller-change-pin" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
+          Change PIN
+        </button>
+      </div>
+    </div>
+
+    <!-- Brand Pills Row -->
+    <div id="brand-pills-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+    <!-- Search, Product Filter & In-Stock Toggle Card -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-2.5 shadow-sm space-y-2.5">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <input id="cat-search" type="search" placeholder="Search brand, product, colour..."
+            class="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition" />
+        </div>
+
+        <button id="btn-toggle-instock" type="button" aria-pressed="true"
+          class="h-10 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition">
+          <span id="instock-dot" class="w-2 h-2 rounded-full bg-white"></span>
+          <span>In Stock Only</span>
+        </button>
+      </div>
+
+      <!-- Product Filter Row -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product Type</label>
+          <select id="cat-product-select" class="w-full h-9 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none border border-slate-200 dark:border-slate-700"></select>
+        </div>
+        <div class="flex items-end">
+          <button id="btn-clear-filters" type="button"
+            class="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Count Strip -->
+    <div class="flex items-center justify-between px-1">
+      <span id="cat-count-label" class="text-xs font-bold text-slate-600 dark:text-slate-300">Showing 0 items</span>
+      <span id="cat-filter-summary" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">All Brands</span>
+    </div>
+
+    <!-- Buyer Catalog Grid -->
+    <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+    <!-- Discreet Bottom Footer with Seller Login Trigger -->
+    <footer class="pt-6 pb-2 text-center space-y-1.5">
+      <p class="text-[11px] text-slate-400 dark:text-slate-500">Yashvi Sports Catalog • Buyer View</p>
+      <button id="btn-footer-seller-login" type="button"
+        class="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:text-slate-600 dark:hover:text-slate-400 underline underline-offset-2">
+        Seller Login
+      </button>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       3. BOTTOM SHEET: BUYER INQUIRY BAG & WHATSAPP ORDER
+  ========================================================== -->
+  <div id="bag-modal" class="fixed inset-0 z-50 hidden">
+    <div id="bag-backdrop" class="sheet-backdrop absolute inset-0 bg-slate-950/60"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col">
+      <div class="pt-2.5 pb-1 flex justify-center">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold">Inquiry Bag</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Select quantity and send your inquiry on WhatsApp</p>
+        </div>
+        <button id="btn-close-bag" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="bag-items-list" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div id="bag-footer" class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="buyer-name" type="text" placeholder="Your Name"
+            class="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+          <input id="buyer-note" type="text" placeholder="City / Delivery Note (Optional)"
+            class="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <p class="text-[11px] text-slate-500">Total Amount</p>
+            <p id="bag-total-amount" class="text-lg font-extrabold text-slate-900 dark:text-white">₹0</p>
+          </div>
+          <button id="btn-send-whatsapp" type="button"
+            class="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-md active:scale-95 transition">
+            <span>Send on WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. BOTTOM SHEET: SELLER PIN & SELLER EDITOR MODAL
+  ========================================================== -->
+  <div id="seller-modal" class="fixed inset-0 z-50 hidden">
+    <div id="seller-backdrop" class="sheet-backdrop absolute inset-0 bg-slate-950/60"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-center">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <h3 id="seller-modal-title" class="text-base font-extrabold">Seller Access</h3>
+        <button id="btn-close-seller-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="seller-modal-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 inset-x-3 z-50 flex flex-col items-center pointer-events-none space-y-2"></div>
+
+  <!-- =========================================================
+       5. JAVASCRIPT APPLICATION LOGIC
+  ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage keys (buyer-only catalog + configurable seller PIN)
+      const CATALOG_STORAGE_KEY = 'yashvi_buyer_only_catalog_v1';
+      const PIN_STORAGE_KEY = 'yashvi_buyer_seller_pin_v1';
+      const THEME_KEY = 'yashvi_buyer_theme_v1';
+      const DEFAULT_SELLER_PIN = '1234';
+
+      const ALL_KNOWN_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'FREE'];
+
+      // Sample buyer-only products (only price, photo, available colours & available sizes)
+      function buildSampleCatalog() {
+        return [
+          {
+            id: 'prod-adidas-upper',
+            brand: 'Adidas',
+            product: 'Sports Upper',
+            price: 999,
+            photo: '',
+            // Only sizes with stock > 0 are listed as available per colour
+            available: {
+              Black: ['M', 'L', 'XL', 'XXL'],
+              Navy: ['L', 'XXL'],
+              Yellow: ['L', 'XL']
+            }
+          },
+          {
+            id: 'prod-adidas-trackpant',
+            brand: 'Adidas',
+            product: 'Track Pant',
+            price: 699,
+            photo: '',
+            available: {
+              Black: ['M', 'L', 'XL', 'XXL'],
+              Charcoal: ['M', 'XL', 'XXL']
+            }
+          },
+          {
+            id: 'prod-nike-upper',
+            brand: 'Nike',
+            product: 'Training Upper',
+            price: 1099,
+            photo: '',
+            available: {
+              Black: ['M', 'L', 'XL'],
+              Grey: ['M', 'L', 'XL', 'XXL']
+            }
+          },
+          {
+            id: 'prod-nike-tshirt',
+            brand: 'Nike',
+            product: 'Dri-FIT T-Shirt',
+            price: 549,
+            photo: '',
+            available: {
+              Black: ['S', 'M', 'L', 'XL', 'XXL'],
+              White: ['M', 'L', 'XL']
+            }
+          },
+          {
+            id: 'prod-bmw-polo',
+            brand: 'BMW',
+            product: 'Motorsport Polo',
+            price: 649,
+            photo: '',
+            available: {
+              White: ['M', 'L', 'XL', 'XXL'],
+              Black: ['M', 'L', 'XXL']
+            }
+          },
+          {
+            id: 'prod-ethan-shorts',
+            brand: 'Ethan',
+            product: 'Lycra Shorts',
+            price: 399,
+            photo: '',
+            available: {
+              Black: ['M', 'L', 'XL', 'XXL'],
+              Olive: ['M', 'L', 'XL']
+            }
+          },
+          {
+            id: 'prod-puma-tee',
+            brand: 'Puma',
+            product: 'Oversized Tee',
+            price: 579,
+            photo: '',
+            available: {
+              Beige: ['M', 'L', 'XL', 'XXL'],
+              Black: ['L', 'XL', 'XXL']
+            }
+          },
+          {
+            id: 'prod-yonex-jersey',
+            brand: 'Yonex',
+            product: 'Badminton Jersey',
+            price: 499,
+            photo: '',
+            available: {
+              Blue: ['M', 'L', 'XL'],
+              Red: ['M', 'L', 'XXL']
+            }
+          }
+        ];
+      }
+
+      let state = {
+        products: [],
+        bag: [],
+        brandFilter: 'ALL',
+        productFilter: 'ALL',
+        search: '',
+        inStockOnly: true,
+        selectedColour: {},
+        selectedSize: {},
+        sellerUnlocked: false,
+        editingPhotoProductId: null,
+        secretTapCount: 0,
+        secretTapTimer: null
+      };
+
+      function getSellerPin() {
+        return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_SELLER_PIN;
+      }
+
+      function setSellerPin(newPin) {
+        localStorage.setItem(PIN_STORAGE_KEY, String(newPin).trim());
+      }
+
+      function loadCatalog() {
+        try {
+          const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.products = parsed.map(sanitizeBuyerProduct);
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Catalog load fallback:', err);
+        }
+        state.products = buildSampleCatalog();
+        saveCatalog();
+      }
+
+      // Ensures only buyer-safe fields exist (never stores cost, profit, or sales)
+      function sanitizeBuyerProduct(item) {
+        const cleanAvail = {};
+        if (item.available && typeof item.available === 'object') {
+          Object.keys(item.available).forEach(col => {
+            const list = Array.isArray(item.available[col]) ? item.available[col] : [];
+            const validSizes = Array.from(new Set(list.map(s => String(s).trim().toUpperCase()).filter(Boolean)));
+            if (validSizes.length > 0) {
+              cleanAvail[String(col).trim()] = validSizes;
+            }
+          });
+        }
+        return {
+          id: String(item.id || ('prod-' + Math.random().toString(36).slice(2, 9))),
+          brand: String(item.brand || 'Brand').trim(),
+          product: String(item.product || 'Product').trim(),
+          price: Math.max(0, Number(item.price) || 0),
+          photo: String(item.photo || ''),
+          available: cleanAvail
+        };
+      }
+
+      function saveCatalog() {
+        try {
+          localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(state.products.map(sanitizeBuyerProduct)));
+        } catch (err) {
+          showToast('Storage full! Try smaller photos or fewer items.', 'error');
+        }
+      }
+
+      function getAvailableColours(product) {
+        const avail = product.available || {};
+        return Object.keys(avail).filter(col => Array.isArray(avail[col]) && avail[col].length > 0);
+      }
+
+      function getAvailableSizesForColour(product, colour) {
+        const list = (product.available && product.available[colour]) || [];
+        return list.slice().sort((a, b) => ALL_KNOWN_SIZES.indexOf(a) - ALL_KNOWN_SIZES.indexOf(b));
+      }
+
+      function isProductInStock(product) {
+        return getAvailableColours(product).length > 0;
+      }
+
+      function formatINR(amount) {
+        return '₹' + Math.round(Number(amount) || 0).toLocaleString('en-IN');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+        el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold max-w-sm text-center transition-all duration-300 opacity-0 -translate-y-2`;
+        el.textContent = msg;
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2600);
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const isDark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(isDark);
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0f172a' : '#ffffff');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      }
+
+      function getFallbackPhotoHtml(brand, product) {
+        return `
+          <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-50 dark:from-slate-800 dark:to-slate-900 text-slate-400 dark:text-slate-500 p-4">
+            <svg class="w-11 h-11 mb-1.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+            </svg>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(brand)}</span>
+            <span class="text-[10px] text-slate-400 dark:text-slate-500">${escapeHtml(product)}</span>
+          </div>`;
+      }
+
+      // Compress image on device before saving
+      function compressImageFile(file, onDone) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 640;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            onDone(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = function () {
+            showToast('Could not read image file.', 'error');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =========================================================
+      // RENDER BUYER CATALOG
+      // =========================================================
+      function renderCatalog() {
+        document.getElementById('seller-toolbar').classList.toggle('hidden', !state.sellerUnlocked);
+        document.getElementById('seller-mode-pill').textContent = state.sellerUnlocked
+          ? 'Seller Editing Unlocked'
+          : 'Available Styles & Sizes';
+
+        const brands = Array.from(new Set(state.products.map(p => p.brand))).sort();
+        const productTypes = Array.from(new Set(
+          state.products
+            .filter(p => state.brandFilter === 'ALL' || p.brand === state.brandFilter)
+            .map(p => p.product)
+        )).sort();
+
+        // Brand filter pills
+        const pillsRow = document.getElementById('brand-pills-row');
+        pillsRow.innerHTML = ['ALL', ...brands].map(b => {
+          const active = state.brandFilter === b;
+          return `<button type="button" data-brand-pill="${escapeHtml(b)}"
+            class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+              active
+                ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-xs'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+            }">${escapeHtml(b === 'ALL' ? 'All Brands' : b)}</button>`;
+        }).join('');
+
+        // Product type dropdown
+        document.getElementById('cat-product-select').innerHTML =
+          `<option value="ALL">All Products (${productTypes.length})</option>` +
+          productTypes.map(pt => `<option value="${escapeHtml(pt)}" ${state.productFilter === pt ? 'selected' : ''}>${escapeHtml(pt)}</option>`).join('');
+
+        // In Stock Only button styling
+        const inStockBtn = document.getElementById('btn-toggle-instock');
+        inStockBtn.setAttribute('aria-pressed', String(state.inStockOnly));
+        inStockBtn.className = state.inStockOnly
+          ? 'h-10 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition'
+          : 'h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 shrink-0 active:scale-95 transition';
+        document.getElementById('instock-dot').className = state.inStockOnly
+          ? 'w-2 h-2 rounded-full bg-white'
+          : 'w-2 h-2 rounded-full bg-slate-400';
+
+        // Filter products
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.products.filter(p => {
+          if (state.inStockOnly && !isProductInStock(p)) return false;
+          if (state.brandFilter !== 'ALL' && p.brand !== state.brandFilter) return false;
+          if (state.productFilter !== 'ALL' && p.product !== state.productFilter) return false;
+          if (q) {
+            const cols = getAvailableColours(p).join(' ');
+            const hay = `${p.brand} ${p.product} ${cols}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('cat-count-label').textContent = `Showing ${filtered.length} product${filtered.length === 1 ? '' : 's'}`;
+        document.getElementById('cat-filter-summary').textContent = state.brandFilter === 'ALL' ? 'All Brands' : state.brandFilter;
+
+        const grid = document.getElementById('catalog-grid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-1">
+              <p class="text-sm font-bold">No products match your filter</p>
+              <p class="text-xs text-slate-500">Try turning off "In Stock Only" or resetting filters.</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const availColours = getAvailableColours(p);
+          let activeCol = state.selectedColour[p.id];
+          if (!activeCol || !availColours.includes(activeCol)) {
+            activeCol = availColours[0] || '';
+            state.selectedColour[p.id] = activeCol;
+          }
+
+          const availSizes = activeCol ? getAvailableSizesForColour(p, activeCol) : [];
+          let activeSize = state.selectedSize[p.id];
+          if (!activeSize || !availSizes.includes(activeSize)) {
+            activeSize = availSizes[0] || '';
+            state.selectedSize[p.id] = activeSize;
+          }
+
+          const hasStock = availColours.length > 0 && availSizes.length > 0;
+
+          const imgBlock = p.photo
+            ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.brand + ' ' + p.product)}" class="w-full h-full object-cover" />`
+            : getFallbackPhotoHtml(p.brand, p.product);
+
+          // Seller-only buttons appear ONLY when Seller Mode is unlocked
+          const sellerCardControls = state.sellerUnlocked ? `
+            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" data-seller-photo="${escapeHtml(p.id)}"
+                class="flex-1 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                ${p.photo ? 'Change Photo' : 'Add Photo'}
+              </button>
+              <button type="button" data-seller-edit="${escapeHtml(p.id)}"
+                class="flex-1 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold">
+                Edit Sizes/Price
+              </button>
+            </div>
+          ` : '';
+
+          return `
+            <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs flex flex-col">
+              <!-- Product Photo -->
+              <div class="relative w-full h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                ${imgBlock}
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                  ${escapeHtml(p.brand)}
+                </span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-xs ${
+                  hasStock ? 'bg-emerald-600/90 text-white' : 'bg-rose-600/90 text-white'
+                }">
+                  ${hasStock ? 'Available' : 'Sold Out'}
+                </span>
+              </div>
+
+              <!-- Buyer Info: Name, Price, Available Colours, Available Sizes -->
+              <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="text-base font-extrabold tracking-tight">${escapeHtml(p.product)}</h2>
+                    <span class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">${formatINR(p.price)}</span>
+                  </div>
+
+                  <!-- Available Colours -->
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Available Colours</p>
+                    ${availColours.length > 0 ? `
+                      <div class="flex flex-wrap gap-1.5">
+                        ${availColours.map(col => {
+                          const selected = col === activeCol;
+                          return `<button type="button" data-pid="${escapeHtml(p.id)}" data-col="${escapeHtml(col)}"
+                            class="btn-pick-col px-2.5 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 ${
+                              selected
+                                ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-xs'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            }">${escapeHtml(col)}</button>`;
+                        }).join('')}
+                      </div>
+                    ` : `<p class="text-xs text-slate-400">No colours available</p>`}
+                  </div>
+
+                  <!-- Available Sizes (only sizes currently available for selected colour) -->
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Available Sizes</p>
+                    ${availSizes.length > 0 ? `
+                      <div class="flex flex-wrap gap-1.5">
+                        ${availSizes.map(sz => {
+                          const selected = sz === activeSize;
+                          return `<button type="button" data-pid="${escapeHtml(p.id)}" data-sz="${escapeHtml(sz)}"
+                            class="btn-pick-sz min-w-[44px] h-9 px-2.5 rounded-xl border text-xs font-bold transition active:scale-95 ${
+                              selected
+                                ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-extrabold'
+                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                            }">${escapeHtml(sz)}</button>`;
+                        }).join('')}
+                      </div>
+                    ` : `<p class="text-xs text-slate-400">No sizes available</p>`}
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <button type="button" data-add-pid="${escapeHtml(p.id)}" ${!hasStock ? 'disabled' : ''}
+                    class="btn-add-inquiry w-full h-10 rounded-xl font-bold text-xs flex items-center justify-center transition active:scale-[0.98] ${
+                      hasStock
+                        ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                    }">
+                    ${hasStock
+                      ? `Add ${escapeHtml(activeCol)} (${escapeHtml(activeSize)}) to Inquiry`
+                      : `Currently Unavailable`}
+                  </button>
+                  ${sellerCardControls}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // =========================================================
+      // BUYER INQUIRY BAG & WHATSAPP
+      // =========================================================
+      function updateBagBadge() {
+        const totalQty = state.bag.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('bag-count-badge').textContent = totalQty;
+      }
+
+      function addToBag(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        const colour = state.selectedColour[productId];
+        const size = state.selectedSize[productId];
+        if (!colour || !size) {
+          showToast('Please pick a colour and size.', 'error');
+          return;
+        }
+        const existing = state.bag.find(b => b.productId === productId && b.colour === colour && b.size === size);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.bag.push({ productId, colour, size, qty: 1 });
+        }
+        updateBagBadge();
+        showToast(`Added ${p.brand} ${p.product} (${size}) to Inquiry`);
+      }
+
+      function renderBagModal() {
+        const listEl = document.getElementById('bag-items-list');
+        const footerEl = document.getElementById('bag-footer');
+
+        if (state.bag.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-12 text-center space-y-1">
+              <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Your Inquiry Bag is empty</p>
+              <p class="text-xs text-slate-400">Tap any item's button to add it to your inquiry.</p>
+            </div>`;
+          footerEl.classList.add('hidden');
+          return;
+        }
+
+        footerEl.classList.remove('hidden');
+        let total = 0;
+
+        listEl.innerHTML = state.bag.map((item, idx) => {
+          const p = state.products.find(x => x.id === item.productId);
+          if (!p) return '';
+          const sub = p.price * item.qty;
+          total += sub;
+
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold truncate">${escapeHtml(p.brand)} ${escapeHtml(p.product)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(item.colour)} • Size <strong>${escapeHtml(item.size)}</strong> • ${formatINR(p.price)}/pc</p>
+                <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">${formatINR(sub)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-bag-dec="${idx}" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-sm">−</button>
+                <span class="text-xs font-extrabold min-w-[20px] text-center">${item.qty}</span>
+                <button type="button" data-bag-inc="${idx}" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-sm">+</button>
+                <button type="button" data-bag-rem="${idx}" class="ml-1 text-xs font-bold text-rose-500 px-1">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('bag-total-amount').textContent = formatINR(total);
+      }
+
+      function sendWhatsAppInquiry() {
+        if (state.bag.length === 0) return;
+        const name = document.getElementById('buyer-name').value.trim();
+        const note = document.getElementById('buyer-note').value.trim();
+        let total = 0;
+
+        let text = `Hello Yashvi Sports! Inquiry details:\n\n`;
+        state.bag.forEach((item, i) => {
+          const p = state.products.find(x => x.id === item.productId);
+          if (!p) return;
+          const sub = p.price * item.qty;
+          total += sub;
+          text += `${i + 1}. ${p.brand} ${p.product} — ${item.colour}, Size ${item.size} x ${item.qty} (${formatINR(sub)})\n`;
+        });
+        text += `\nTotal: ${formatINR(total)}`;
+        if (name) text += `\nName: ${name}`;
+        if (note) text += `\nNote: ${note}`;
+
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      // =========================================================
+      // PIN-PROTECTED SELLER MODE & SELLER EDITOR
+      // =========================================================
+      function openSellerPinPrompt() {
+        document.getElementById('seller-modal-title').textContent = 'Seller PIN Unlock';
+        document.getElementById('seller-modal-body').innerHTML = `
+          <p class="text-xs text-slate-500 dark:text-slate-400">Enter your Seller PIN to manage photos, sizes, prices, and catalog JSON.</p>
+          <div>
+            <input id="seller-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN"
+              class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold tracking-widest outline-none" />
+          </div>
+          <button type="button" id="btn-verify-pin" class="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+            Unlock Seller Mode
+          </button>
+        `;
+
+        const input = document.getElementById('seller-pin-input');
+        const verify = () => {
+          if (input.value.trim() === getSellerPin()) {
+            state.sellerUnlocked = true;
+            closeModal('seller-modal');
+            renderCatalog();
+            showToast('Seller Mode unlocked');
+          } else {
+            showToast('Incorrect PIN', 'error');
+          }
+        };
+
+        document.getElementById('btn-verify-pin').onclick = verify;
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') verify();
+        });
+
+        openModal('seller-modal');
+        setTimeout(() => input.focus(), 100);
+      }
+
+      function openChangePinModal() {
+        if (!state.sellerUnlocked) return;
+        document.getElementById('seller-modal-title').textContent = 'Change Seller PIN';
+        document.getElementById('seller-modal-body').innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold mb-1">New PIN (4+ digits)</label>
+            <input id="new-seller-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="e.g. 4829"
+              class="w-full h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold outline-none" />
+          </div>
+          <button type="button" id="btn-save-new-pin" class="w-full h-11 rounded-xl bg-emerald-600 text-white font-bold text-sm">
+            Save New PIN
+          </button>
+        `;
+        document.getElementById('btn-save-new-pin').onclick = () => {
+          const val = document.getElementById('new-seller-pin-input').value.trim();
+          if (val.length < 4) {
+            showToast('PIN must be at least 4 characters.', 'error');
+            return;
+          }
+          setSellerPin(val);
+          closeModal('seller-modal');
+          showToast('Seller PIN updated!');
+        };
+        openModal('seller-modal');
+      }
+
+      function openSellerPhotoModal(productId) {
+        if (!state.sellerUnlocked) return;
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        state.editingPhotoProductId = productId;
+
+        document.getElementById('seller-modal-title').textContent = `${p.brand} ${p.product} — Photo`;
+        document.getElementById('seller-modal-body').innerHTML = `
+          <button type="button" id="btn-pick-photo" class="w-full h-11 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+            Choose Photo from Device
+          </button>
+          <div class="flex gap-2">
+            <input id="seller-photo-url" type="url" value="${p.photo && !p.photo.startsWith('data:') ? escapeHtml(p.photo) : ''}"
+              placeholder="Or paste image URL..." class="flex-1 h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+            <button type="button" id="btn-save-photo-url" class="h-10 px-3.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold">
+              Save URL
+            </button>
+          </div>
+          ${p.photo ? `<button type="button" id="btn-clear-photo" class="w-full h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">Remove Photo</button>` : ''}
+        `;
+
+        document.getElementById('btn-pick-photo').onclick = () => {
+          document.getElementById('seller-photo-input').click();
+        };
+        document.getElementById('btn-save-photo-url').onclick = () => {
+          const u = document.getElementById('seller-photo-url').value.trim();
+          if (!u) {
+            showToast('Enter a valid URL.', 'error');
+            return;
+          }
+          p.photo = u;
+          saveCatalog();
+          closeModal('seller-modal');
+          renderCatalog();
+          showToast('Photo saved!');
+        };
+        const clearBtn = document.getElementById('btn-clear-photo');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            p.photo = '';
+            saveCatalog();
+            closeModal('seller-modal');
+            renderCatalog();
+            showToast('Photo removed', 'info');
+          };
+        }
+
+        openModal('seller-modal');
+      }
+
+      function openSellerProductEditor(existingProduct = null) {
+        if (!state.sellerUnlocked) return;
+        const isEdit = Boolean(existingProduct);
+        const initBrand = isEdit ? existingProduct.brand : '';
+        const initProduct = isEdit ? existingProduct.product : '';
+        const initPrice = isEdit ? existingProduct.price : 599;
+        // Format available map as "Colour: M, L, XL" per line
+        const linesText = isEdit
+          ? Object.entries(existingProduct.available || {})
+              .map(([col, sizes]) => `${col}: ${sizes.join(', ')}`)
+              .join('\n')
+          : 'Black: M, L, XL, XXL';
+
+        document.getElementById('seller-modal-title').textContent = isEdit ? 'Edit Product' : 'Add Buyer Product';
+        document.getElementById('seller-modal-body').innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Brand</label>
+              <input id="ed-brand" type="text" value="${escapeHtml(initBrand)}" placeholder="Adidas" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Product Name</label>
+              <input id="ed-product" type="text" value="${escapeHtml(initProduct)}" placeholder="Track Pant" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Selling Price (₹)</label>
+            <input id="ed-price" type="number" min="0" value="${initPrice}" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Available Colours &amp; Sizes (1 colour per line)</label>
+            <textarea id="ed-avail-lines" rows="4" placeholder="Black: M, L, XL&#10;Navy: L, XXL"
+              class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none">${escapeHtml(linesText)}</textarea>
+          </div>
+          <div class="flex gap-2 pt-1">
+            ${isEdit ? `<button type="button" id="ed-delete-btn" class="h-11 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold">Delete</button>` : ''}
+            <button type="button" id="ed-save-btn" class="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-sm font-bold">
+              ${isEdit ? 'Save Changes' : 'Add to Catalog'}
+            </button>
+          </div>
+        `;
+
+        document.getElementById('ed-save-btn').onclick = () => {
+          const brand = document.getElementById('ed-brand').value.trim();
+          const product = document.getElementById('ed-product').value.trim();
+          const price = Math.max(0, Number(document.getElementById('ed-price').value) || 0);
+          const rawLines = document.getElementById('ed-avail-lines').value.split('\n');
+
+          if (!brand || !product) {
+            showToast('Brand and Product Name are required.', 'error');
+            return;
+          }
+
+          const availMap = {};
+          rawLines.forEach(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return;
+            const parts = trimmed.split(':');
+            if (parts.length >= 2) {
+              const col = parts[0].trim();
+              const sizes = parts.slice(1).join(':').split(',')
+                .map(s => s.trim().toUpperCase())
+                .filter(Boolean);
+              if (col && sizes.length > 0) {
+                availMap[col] = Array.from(new Set(sizes));
+              }
+            }
+          });
+
+          if (isEdit) {
+            existingProduct.brand = brand;
+            existingProduct.product = product;
+            existingProduct.price = price;
+            existingProduct.available = availMap;
+          } else {
+            state.products.unshift({
+              id: 'prod-' + Date.now(),
+              brand,
+              product,
+              price,
+              photo: '',
+              available: availMap
+            });
+          }
+
+          saveCatalog();
+          closeModal('seller-modal');
+          renderCatalog();
+          showToast(isEdit ? 'Product updated!' : 'Product added!');
+        };
+
+        if (isEdit) {
+          document.getElementById('ed-delete-btn').onclick = () => {
+            state.products = state.products.filter(x => x.id !== existingProduct.id);
+            saveCatalog();
+            closeModal('seller-modal');
+            renderCatalog();
+            showToast('Product removed', 'info');
+          };
+        }
+
+        openModal('seller-modal');
+      }
+
+      function exportBuyerCatalogJson() {
+        if (!state.sellerUnlocked) return;
+        const cleanData = state.products.map(sanitizeBuyerProduct);
+        const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `yashvi_buyer_catalog_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Buyer catalog JSON exported!');
+      }
+
+      function importBuyerCatalogJson(file) {
+        if (!state.sellerUnlocked || !file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+              showToast('Invalid JSON catalog.', 'error');
+              return;
+            }
+            state.products = parsed.map(sanitizeBuyerProduct);
+            state.bag = [];
+            saveCatalog();
+            updateBagBadge();
+            renderCatalog();
+            showToast(`Loaded ${state.products.length} buyer products!`);
+          } catch (err) {
+            showToast('Could not read JSON file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function bindEvents() {
+        // Theme
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          applyTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        // Secret 5-tap unlock on YS badge
+        document.getElementById('btn-ys-secret-badge').addEventListener('click', () => {
+          if (state.sellerUnlocked) return;
+          state.secretTapCount += 1;
+          clearTimeout(state.secretTapTimer);
+          state.secretTapTimer = setTimeout(() => {
+            state.secretTapCount = 0;
+          }, 1600);
+
+          if (state.secretTapCount >= 5) {
+            state.secretTapCount = 0;
+            openSellerPinPrompt();
+          }
+        });
+
+        // Discreet footer Seller Login link
+        document.getElementById('btn-footer-seller-login').addEventListener('click', () => {
+          if (state.sellerUnlocked) {
+            showToast('Seller Mode is already unlocked');
+          } else {
+            openSellerPinPrompt();
+          }
+        });
+
+        // Seller Toolbar actions
+        document.getElementById('btn-lock-seller').addEventListener('click', () => {
+          state.sellerUnlocked = false;
+          renderCatalog();
+          showToast('Seller Mode locked', 'info');
+        });
+        document.getElementById('btn-seller-add-product').addEventListener('click', () => openSellerProductEditor(null));
+        document.getElementById('btn-seller-export-json').addEventListener('click', exportBuyerCatalogJson);
+        document.getElementById('btn-seller-import-json').addEventListener('click', () => {
+          document.getElementById('seller-json-input').click();
+        });
+        document.getElementById('btn-seller-change-pin').addEventListener('click', openChangePinModal);
+
+        document.getElementById('seller-json-input').addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) {
+            importBuyerCatalogJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('seller-photo-input').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !state.editingPhotoProductId) return;
+          compressImageFile(file, dataUrl => {
+            const p = state.products.find(x => x.id === state.editingPhotoProductId);
+            if (p) {
+              p.photo = dataUrl;
+              saveCatalog();
+              closeModal('seller-modal');
+              renderCatalog();
+              showToast('Photo saved!');
+            }
+          });
+          e.target.value = '';
+        });
+
+        // Filters
+        document.getElementById('brand-pills-row').addEventListener('click', e => {
+          const btn = e.target.closest('[data-brand-pill]');
+          if (!btn) return;
+          state.brandFilter = btn.getAttribute('data-brand-pill');
+          state.productFilter = 'ALL';
+          renderCatalog();
+        });
+
+        document.getElementById('cat-search').addEventListener('input', e => {
+          state.search = e.target.value;
+          renderCatalog();
+        });
+
+        document.getElementById('btn-toggle-instock').addEventListener('click', () => {
+          state.inStockOnly = !state.inStockOnly;
+          renderCatalog();
+        });
+
+        document.getElementById('cat-product-select').addEventListener('change', e => {
+          state.productFilter = e.target.value;
+          renderCatalog();
+        });
+
+        document.getElementById('btn-clear-filters').addEventListener('click', () => {
+          state.brandFilter = 'ALL';
+          state.productFilter = 'ALL';
+          state.search = '';
+          state.inStockOnly = true;
+          document.getElementById('cat-search').value = '';
+          renderCatalog();
+        });
+
+        // Catalog Card Interactions
+        document.getElementById('catalog-grid').addEventListener('click', e => {
+          const photoBtn = e.target.closest('[data-seller-photo]');
+          if (photoBtn && state.sellerUnlocked) {
+            openSellerPhotoModal(photoBtn.getAttribute('data-seller-photo'));
+            return;
+          }
+          const editBtn = e.target.closest('[data-seller-edit]');
+          if (editBtn && state.sellerUnlocked) {
+            const prod = state.products.find(x => x.id === editBtn.getAttribute('data-seller-edit'));
+            if (prod) openSellerProductEditor(prod);
+            return;
+          }
+          const colBtn = e.target.closest('.btn-pick-col');
+          if (colBtn) {
+            state.selectedColour[colBtn.getAttribute('data-pid')] = colBtn.getAttribute('data-col');
+            renderCatalog();
+            return;
+          }
+          const szBtn = e.target.closest('.btn-pick-sz');
+          if (szBtn) {
+            state.selectedSize[szBtn.getAttribute('data-pid')] = szBtn.getAttribute('data-sz');
+            renderCatalog();
+            return;
+          }
+          const addBtn = e.target.closest('.btn-add-inquiry');
+          if (addBtn && !addBtn.disabled) {
+            addToBag(addBtn.getAttribute('data-add-pid'));
+          }
+        });
+
+        // Inquiry Bag Modal
+        document.getElementById('btn-open-bag').addEventListener('click', () => {
+          renderBagModal();
+          openModal('bag-modal');
+        });
+        document.getElementById('btn-close-bag').addEventListener('click', () => closeModal('bag-modal'));
+        document.getElementById('bag-backdrop').addEventListener('click', () => closeModal('bag-modal'));
+
+        document.getElementById('bag-items-list').addEventListener('click', e => {
+          const dec = e.target.closest('[data-bag-dec]');
+          if (dec) {
+            const idx = Number(dec.getAttribute('data-bag-dec'));
+            if (state.bag[idx].qty > 1) state.bag[idx].qty -= 1;
+            else state.bag.splice(idx, 1);
+            updateBagBadge();
+            renderBagModal();
+            return;
+          }
+          const inc = e.target.closest('[data-bag-inc]');
+          if (inc) {
+            state.bag[Number(inc.getAttribute('data-bag-inc'))].qty += 1;
+            updateBagBadge();
+            renderBagModal();
+            return;
+          }
+          const rem = e.target.closest('[data-bag-rem]');
+          if (rem) {
+            state.bag.splice(Number(rem.getAttribute('data-bag-rem')), 1);
+            updateBagBadge();
+            renderBagModal();
+          }
+        });
+
+        document.getElementById('btn-send-whatsapp').addEventListener('click', sendWhatsAppInquiry);
+
+        // Seller Modal Close
+        document.getElementById('btn-close-seller-modal').addEventListener('click', () => closeModal('seller-modal'));
+        document.getElementById('seller-backdrop').addEventListener('click', () => closeModal('seller-modal'));
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadCatalog();
+        bindEvents();
+        updateBagBadge();
+        renderCatalog();
+      });
+    })();
+  </script>
+</body>
+</html>
